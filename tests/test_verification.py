@@ -40,3 +40,12 @@ def test_tiny():
     assert torch.allclose(x, x * 0, atol=1e-5)
     with pytest.raises(Rejected):
         verify(W, lambda a, b: a * 0, device="cpu", cases=("tiny",))
+
+
+def test_sub_micro_shortcut():
+    from kernelverdict.verification import compare
+
+    with pytest.raises(Rejected, match="blank output"):
+        compare(
+            W, torch.zeros(W.output), torch.full(W.output, 1e-7, dtype=torch.float64)
+        )

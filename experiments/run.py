@@ -14,11 +14,15 @@ from kernelverdict.proposals import parse
 from kernelverdict.tuning import Policy, tune
 
 
-def run(plan: Path, root: Path):
+def run(plan: Path, root: Path, allow_source: bool = False):
     root.mkdir(parents=True, exist_ok=False)
     previous = {}
     for row in json.loads(plan.read_text()):
         name = row["name"]
+        if not name or name in (".", "..", "cache") or Path(name).name != name:
+            raise ValueError("invalid job name")
+        if row.get("source") and not allow_source:
+            raise ValueError("inspect source first and pass --trusted-sources")
         w = Workload(**row["workload"])
         p = Policy(**row.get("policy", {}))
         source = Path(row["source"]) if "source" in row else None
@@ -67,7 +71,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("plan", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--trusted-sources", action="store_true")
     args = parser.parse_args()
     with (Path.home() / ".kernelverdict.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.plan, args.out)
+        run(args.plan, args.out, args.trusted_sources)

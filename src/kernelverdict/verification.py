@@ -23,6 +23,8 @@ def compare(w: Workload, actual: torch.Tensor, ref: torch.Tensor) -> dict:
     out = actual.double()
     if not torch.isfinite(out).all() or not torch.isfinite(ref).all():
         raise Rejected("nonfinite or incomplete output")
+    if not torch.count_nonzero(out) and torch.count_nonzero(ref.to(actual.dtype)):
+        raise Rejected("blank output for representable reference")
     err = (out - ref).abs()
     peak = err.max().item()
     norm = (err.norm() / ref.norm().clamp_min(1e-20)).item()

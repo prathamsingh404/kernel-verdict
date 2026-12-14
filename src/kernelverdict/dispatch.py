@@ -104,8 +104,11 @@ class Dispatcher:
             return None
 
     def __call__(self, op, *xs):
+        # Autocast changes operator contracts independently of stored tensor dtype.
         self.last = "eager"
         try:
+            if torch.is_autocast_enabled("cuda"):
+                return eager(op, *xs)
             w = infer(op, xs)
             if w:
                 key = fingerprint(w, xs, self.strict)
@@ -114,6 +117,14 @@ class Dispatcher:
                     out = obj.run(*xs)
                     self.last = obj.config.name
                     return out
-        except (ValueError, KeyError, TypeError, OSError, IndexError, ImportError):
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            OSError,
+            IndexError,
+            ImportError,
+            AttributeError,
+        ):
             pass
         return eager(op, *xs)
