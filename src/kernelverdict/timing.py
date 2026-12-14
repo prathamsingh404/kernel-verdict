@@ -43,9 +43,12 @@ def benchmark(
     end.record()
     torch.cuda.synchronize()
     order = []
-    for _ in range(repeats):
+    for i in range(repeats):
         names = list(fns)
-        rng.shuffle(names)
+        if i % 2 == 0:
+            rng.shuffle(names)
+        else:
+            names = order[-1][::-1]
         order.append(names)
         for name in names:
             f = fns[name]
@@ -70,8 +73,18 @@ def benchmark(
 
 
 def robust_win(base: dict, test: dict, margin: float = 0.03) -> bool:
-    return all(
-        test[u]["median"] + test[u]["mad"]
-        < (base[u]["median"] - base[u]["mad"]) * (1 - margin)
-        for u in ("event_us", "wall_us")
-    )
+    for u in ("event_us", "wall_us"):
+        b, t = base[u], test[u]
+        n = len(b["samples"])
+        if n < 9 or len(t["samples"]) != n:
+            return False
+        if any(s["mad"] > 0.12 * s["median"] for s in (b, t)):
+            return False
+        if t["median"] + t["mad"] >= (b["median"] - b["mad"]) * (1 - margin):
+            return False
+        if (
+            sum(y < x * (1 - margin) for x, y in zip(b["samples"], t["samples"]))
+            < 0.8 * n
+        ):
+            return False
+    return True
