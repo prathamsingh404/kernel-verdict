@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "logs": {
+    "memcheck": "========= COMPUTE-SANITIZER\n========= Error: Failed to initialize WDDM debugger interface. Please run EnableDebuggerInterface.bat as an administrator\n========= \n========= Error: Device not supported. Please refer to the \"Supported Devices\" section of the sanitizer documentation\n========= \nverified\n========= ERROR SUMMARY: 2 errors\n"
+  }
+}
