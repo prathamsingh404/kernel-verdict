@@ -61,7 +61,7 @@ def verify(
         if device == "cuda":
             torch.cuda.synchronize()
         old = None
-        for repeat in range(2):
+        for _repeat in range(2):
             out = fn(*xs)
             if device == "cuda":
                 torch.cuda.synchronize()
@@ -70,7 +70,10 @@ def verify(
                 for t in xs
             ):
                 raise Rejected("input alias")
-            if any(not torch.equal(storage(t), snap) for t, snap in zip(xs, originals)):
+            if any(
+                not torch.equal(storage(t), snap)
+                for t, snap in zip(xs, originals, strict=False)
+            ):
                 raise Rejected("input mutation")
             if old is not None and not torch.equal(old, out):
                 raise Rejected("nondeterministic")

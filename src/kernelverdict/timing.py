@@ -83,7 +83,10 @@ def robust_win(base: dict, test: dict, margin: float = 0.03) -> bool:
         if t["median"] + t["mad"] >= (b["median"] - b["mad"]) * (1 - margin):
             return False
         if (
-            sum(y < x * (1 - margin) for x, y in zip(b["samples"], t["samples"]))
+            sum(
+                y < x * (1 - margin)
+                for x, y in zip(b["samples"], t["samples"], strict=False)
+            )
             < 0.8 * n
         ):
             return False

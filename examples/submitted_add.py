@@ -3,10 +3,10 @@ import triton.language as tl
 
 
 @triton.jit
-def vector(X, Y, O, N: tl.constexpr, B: tl.constexpr):
+def vector(X, Y, OUT, N: tl.constexpr, B: tl.constexpr):
     i = tl.program_id(0) * B + tl.arange(0, B)
     mask = i < N
-    tl.store(O + i, tl.load(X + i, mask, 0.0) + tl.load(Y + i, mask, 0.0), mask)
+    tl.store(OUT + i, tl.load(X + i, mask, 0.0) + tl.load(Y + i, mask, 0.0), mask)
 
 
 def launch(out, xs, config):

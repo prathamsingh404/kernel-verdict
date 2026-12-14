@@ -5,7 +5,7 @@ import triton.language as tl
 
 
 @triton.jit
-def point(X, Y, Z, O, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constexpr):
+def point(X, Y, Z, OUT, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constexpr):
     row = tl.program_id(0)
     col = tl.program_id(1) * B + tl.arange(0, B)
     idx = row * rs + col * cs
@@ -28,18 +28,18 @@ def point(X, Y, Z, O, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constexpr
                 val = x * y + tl.where(first, -twin, twin) * z
             else:
                 val = x * y + z
-    tl.store(O + row * n + col, val, mask)
+    tl.store(OUT + row * n + col, val, mask)
 
 
 @triton.jit
-def reduce_row(X, Y, O, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constexpr):
+def reduce_row(X, Y, OUT, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constexpr):
     r = tl.program_id(0)
     i = tl.arange(0, B)
     idx = r * rs + i * cs
     mask = i < n
     x = tl.load(X + idx, mask, 0.0).to(tl.float32)
     if OP == "sum":
-        tl.store(O + r, tl.sum(x, 0))
+        tl.store(OUT + r, tl.sum(x, 0))
     else:
         if OP == "softmax":
             a = tl.where(mask, x, -float("inf"))
@@ -51,11 +51,11 @@ def reduce_row(X, Y, O, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constex
             if OP == "layernorm":
                 x = tl.where(mask, x - tl.sum(x, 0) / n, 0.0)
             val = x * tl.rsqrt(tl.sum(x * x, 0) / n + 1.0e-5)
-        tl.store(O + r * n + i, val, mask)
+        tl.store(OUT + r * n + i, val, mask)
 
 
 @triton.jit
-def matmul(X, Y, O, M, N, K, xm, xk, yk, yn, B: tl.constexpr):
+def matmul(X, Y, OUT, M, N, K, xm, xk, yk, yn, B: tl.constexpr):
     m = tl.program_id(0) * B + tl.arange(0, B)
     n = tl.program_id(1) * B + tl.arange(0, B)
     k = tl.arange(0, 32)
@@ -73,4 +73,6 @@ def matmul(X, Y, O, M, N, K, xm, xk, yk, yn, B: tl.constexpr):
             0.0,
         )
         acc = tl.dot(a, b, acc, input_precision="ieee")
-    tl.store(O + m[:, None] * N + n[None, :], acc, (m[:, None] < M) & (n[None, :] < N))
+    tl.store(
+        OUT + m[:, None] * N + n[None, :], acc, (m[:, None] < M) & (n[None, :] < N)
+    )

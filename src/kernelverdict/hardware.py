@@ -29,7 +29,7 @@ def telemetry() -> dict:
     return {
         "ac": None if battery is None else battery.power_plugged,
         "power_plan": query("powercfg.exe", "/getactivescheme"),
-        **dict(zip(fields.split(","), data.split(", ") if data else [])),
+        **dict(zip(fields.split(","), data.split(", ") if data else [], strict=False)),
     }
 
 
