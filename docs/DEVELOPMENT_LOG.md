@@ -7,3 +7,6 @@ Built scripts/probe.cu with nvcc -arch=native -Xptxas=-v (12.8.93). Device repor
 
 ## Review 1 · scope and toolchain
 Rechecked the brief through section 11, rules, roadmap, source diff and synchronized probe. Re-ran /tmp/kvprobe. Exact output again. Sanitizer 13.5 reproduced both 12.8 errors on that binary. No timings used. Recorded the scope of prior art and device assumptions in RELATED_WORK, RESEARCH_LOG and HARDWARE_MODEL. Proceed to package installation and masked tail test. Keep administrator-only debugging out of the installation.
+
+## Review 2 · contracts and inputs
+Inspected rules, spec, roadmap and diff for hardware.py, contracts.py, workloads.py, tests and smoke.py. Python.h missing from gcc on the first Triton launch. Inspected triton/runtime/build.py and Ubuntu libpython3.12-dev headers. Extracted into venv and set CPATH. python scripts/smoke.py gave exact masked output, 14 registers. Torch lacks max_threads_per_block on this build. Confirmed attribute 1 in cuda.h and queried driver directly. pytest -q passed 17 tests. Compared all eager operators on CUDA at 19×66 FP32 stride two, K=17, to independent double formulas. Peak absolute errors ranged from 1.69e-8 (softmax) to 1.43e-6 (GEMM). No timing comparison yet. Next validate negative controls, then event infrastructure.
