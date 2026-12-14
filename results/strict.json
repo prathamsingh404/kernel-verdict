@@ -1,0 +1,288 @@
+{
+  "workload": {
+    "op": "add",
+    "m": 9,
+    "n": 257,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "policy": {
+    "budget": 1,
+    "seconds": 300,
+    "seed": 42,
+    "method": "grid",
+    "repeats": 11,
+    "batch": 30,
+    "prune": true,
+    "strict": true,
+    "inductor": false,
+    "profile": false,
+    "headroom": 1024,
+    "limit": 2048
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": false,
+      "nsys": false,
+      "cuobjdump": true,
+      "nvdisasm": false
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "53.50",
+    "clocks.sm": "1612 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "11.72 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7019 MiB",
+    "utilization.gpu": "1 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "source": null,
+  "code": "5cefa00eb138f058f70045e53045c1f003d207e0d6b7dc596e820d056ae5df85",
+  "key": "8ae356bf43313b800adba18726d075ef5fe819e5d33f4f28bf2421786b629568",
+  "trials": {
+    "triton-128-4-1": {
+      "config": {
+        "tile": 128,
+        "warps": 4,
+        "stages": 1,
+        "backend": "triton"
+      },
+      "first_ms": 391.74014500008525,
+      "resources": {
+        "registers": 12,
+        "spills": 0,
+        "shared": 0,
+        "occupancy_upper": 1.0,
+        "mma_sync": false,
+        "vector_memory": false
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7830749095648528e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.767338187739097e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7917749350640583e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.796919073663331e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7830749095648528e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.767338187739097e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7917749350640583e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.796919073663331e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "status": "failed",
+        "logs": {
+          "memcheck": "========= COMPUTE-SANITIZER\n========= Error: Failed to initialize WDDM debugger interface. Please run EnableDebuggerInterface.bat as an administrator\n========= \n========= Error: Device not supported. Please refer to the \"Supported Devices\" section of the sanitizer documentation\n========= \nverified\n========= ERROR SUMMARY: 2 errors\n"
+        }
+      },
+      "status": "rejected",
+      "gate": "sanitizer",
+      "reason": "sanitizer unavailable or failed"
+    }
+  },
+  "preferred": [],
+  "reference": {
+    "normal": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7830749095648528e-08
+    },
+    "second": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.767338187739097e-08
+    },
+    "zero": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "tiny": {
+      "abs": 2.9103830456733704e-11,
+      "relative_l2": 2.7917749350640583e-08
+    },
+    "extreme": {
+      "abs": 1.9073486328125e-06,
+      "relative_l2": 2.796919073663331e-08
+    },
+    "constant": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "alternating": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  "batch": 30,
+  "order": [
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ],
+    [
+      "eager"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 22.572799523671467,
+        "mad": 2.9696007569630964,
+        "minimum": 19.193599621454876,
+        "maximum": 34.68266725540161,
+        "samples": [
+          34.68266725540161,
+          19.232000907262165,
+          22.572799523671467,
+          19.909334182739258,
+          25.542400280634563,
+          19.193599621454876,
+          25.631999969482422,
+          20.278400182724,
+          23.821866512298584,
+          21.49653236071269,
+          28.68799964586894
+        ]
+      },
+      "wall_us": {
+        "median": 21.792033333333332,
+        "mad": 1.3763000000000005,
+        "minimum": 20.277233333333335,
+        "maximum": 33.57353333333334,
+        "samples": [
+          33.57353333333334,
+          20.277233333333335,
+          21.600866666666665,
+          20.7557,
+          25.7063,
+          20.823033333333335,
+          25.473633333333332,
+          21.792033333333332,
+          23.168333333333333,
+          21.337300000000003,
+          27.375933333333332
+        ]
+      },
+      "logical_GBs": 1.2296215172997509
+    }
+  },
+  "winner": "eager",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.10",
+    "clocks.sm": "2295 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "20.01 W",
+    "power.limit": "[N/A]",
+    "memory.free": "6784 MiB",
+    "utilization.gpu": "5 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "elapsed_s": 11.080963550999968
+}

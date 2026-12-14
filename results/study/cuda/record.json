@@ -1,0 +1,458 @@
+{
+  "workload": {
+    "op": "add",
+    "m": 128,
+    "n": 1024,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "policy": {
+    "budget": 2,
+    "seconds": 300,
+    "seed": 42,
+    "method": "grid",
+    "repeats": 11,
+    "batch": 50,
+    "prune": true,
+    "strict": false,
+    "inductor": false,
+    "profile": false,
+    "headroom": 1024,
+    "limit": 2048
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": false,
+      "nsys": false,
+      "cuobjdump": true,
+      "nvdisasm": false
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "53.90",
+    "clocks.sm": "2625 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "20.58 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7014 MiB",
+    "utilization.gpu": "0 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "source": "source.cu",
+  "code": "5cefa00eb138f058f70045e53045c1f003d207e0d6b7dc596e820d056ae5df85",
+  "key": "2208a1d2977c48470b31afae1a0da2e1e2737aa6afd4ab7323ea1f3fafc1e26c",
+  "trials": {
+    "cuda-128-4-1": {
+      "config": {
+        "tile": 128,
+        "warps": 4,
+        "stages": 1,
+        "backend": "cuda"
+      },
+      "first_ms": 1708.36701799999,
+      "resources": {
+        "compiler": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_Z3addPKfS0_Pfiii' for 'sm_120'\nptxas info    : Function properties for _Z3addPKfS0_Pfiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 12 registers, used 0 barriers\nptxas info    : Compile time = 5.175 ms\n"
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7517214232405634e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7499239723678735e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7687433682273297e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7491381145687685e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7517214232405634e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7499239723678735e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7687433682273297e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7491381145687685e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    },
+    "cuda-256-8-1": {
+      "config": {
+        "tile": 256,
+        "warps": 8,
+        "stages": 1,
+        "backend": "cuda"
+      },
+      "first_ms": 12.214926000069681,
+      "resources": {
+        "compiler": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_Z3addPKfS0_Pfiii' for 'sm_120'\nptxas info    : Function properties for _Z3addPKfS0_Pfiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 12 registers, used 0 barriers\nptxas info    : Compile time = 5.175 ms\n"
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7517214232405634e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7499239723678735e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7687433682273297e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7491381145687685e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7517214232405634e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7499239723678735e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7687433682273297e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7491381145687685e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    }
+  },
+  "preferred": [],
+  "reference": {
+    "normal": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7517214232405634e-08
+    },
+    "second": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7499239723678735e-08
+    },
+    "zero": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "tiny": {
+      "abs": 2.9103830456733704e-11,
+      "relative_l2": 2.7687433682273297e-08
+    },
+    "extreme": {
+      "abs": 1.9073486328125e-06,
+      "relative_l2": 2.7491381145687685e-08
+    },
+    "constant": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "alternating": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  "batch": 50,
+  "order": [
+    [
+      "cuda-128-4-1",
+      "eager",
+      "cuda-256-8-1"
+    ],
+    [
+      "cuda-256-8-1",
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-256-8-1",
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1",
+      "cuda-256-8-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "cuda-256-8-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-256-8-1",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "cuda-256-8-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-256-8-1",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager",
+      "cuda-256-8-1"
+    ],
+    [
+      "cuda-256-8-1",
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1",
+      "cuda-256-8-1"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 18.173439502716064,
+        "mad": 2.9049599170684814,
+        "minimum": 13.649920225143433,
+        "maximum": 32.85248041152954,
+        "samples": [
+          15.268479585647583,
+          32.85248041152954,
+          22.526719570159912,
+          19.61024045944214,
+          18.173439502716064,
+          18.067200183868408,
+          28.694400787353516,
+          14.875520467758179,
+          17.19871997833252,
+          20.786559581756592,
+          13.649920225143433
+        ]
+      },
+      "wall_us": {
+        "median": 17.98042,
+        "mad": 2.0767599999999984,
+        "minimum": 12.86766,
+        "maximum": 30.30922,
+        "samples": [
+          14.38988,
+          30.30922,
+          21.158,
+          18.73656,
+          17.34816,
+          16.93554,
+          26.916900000000002,
+          15.90366,
+          17.98042,
+          19.70878,
+          12.86766
+        ]
+      },
+      "logical_GBs": 86.54740341061645
+    },
+    "cuda-128-4-1": {
+      "event_us": {
+        "median": 28.32767963409424,
+        "mad": 2.2809600830078125,
+        "minimum": 18.5971200466156,
+        "maximum": 35.21087884902954,
+        "samples": [
+          18.5971200466156,
+          33.04255962371826,
+          26.046719551086426,
+          29.15776014328003,
+          28.32767963409424,
+          27.91680097579956,
+          30.48448085784912,
+          28.59071969985962,
+          35.21087884902954,
+          19.52191948890686,
+          20.607359409332275
+        ]
+      },
+      "wall_us": {
+        "median": 26.168499999999998,
+        "mad": 2.3279800000000037,
+        "minimum": 17.6688,
+        "maximum": 32.9885,
+        "samples": [
+          17.6688,
+          31.0452,
+          24.628400000000003,
+          26.96648,
+          26.168499999999998,
+          25.88068,
+          28.496480000000002,
+          26.815,
+          32.9885,
+          18.56562,
+          19.15406
+        ]
+      },
+      "logical_GBs": 55.523926432257234
+    },
+    "cuda-256-8-1": {
+      "event_us": {
+        "median": 28.45695972442627,
+        "mad": 5.07904052734375,
+        "minimum": 20.604801177978516,
+        "maximum": 49.92767810821533,
+        "samples": [
+          20.604801177978516,
+          21.420159339904785,
+          21.863679885864258,
+          29.14367914199829,
+          29.1264009475708,
+          28.45695972442627,
+          38.0678391456604,
+          27.94816017150879,
+          30.88576078414917,
+          23.37791919708252,
+          49.92767810821533
+        ]
+      },
+      "wall_us": {
+        "median": 26.33802,
+        "mad": 4.65652,
+        "minimum": 19.393720000000002,
+        "maximum": 45.726319999999994,
+        "samples": [
+          19.393720000000002,
+          20.326980000000002,
+          20.57532,
+          27.488560000000003,
+          27.062620000000003,
+          26.33802,
+          35.18016,
+          26.0648,
+          29.304740000000002,
+          21.6815,
+          45.726319999999994
+        ]
+      },
+      "logical_GBs": 55.27168099584156
+    }
+  },
+  "winner": "eager",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.50",
+    "clocks.sm": "2722 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "20.28 W",
+    "power.limit": "[N/A]",
+    "memory.free": "6948 MiB",
+    "utilization.gpu": "5 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "elapsed_s": 2.309878413999968
+}

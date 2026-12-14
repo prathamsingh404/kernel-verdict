@@ -51,7 +51,7 @@ def summarize(plan, root):
     out.extend(
         [
             "",
-            f"At least one verified candidate in {measured}/{len(plan)} jobs. {passed}/{attempts} tested configurations passed the requested checks. {pruned} configurations pruned. {promoted} built-in job selections beat the eager gate. Counts include repeated trials and exclude pruned configurations from the tested denominator.",
+            f"At least one verified candidate in {measured}/{len(plan)} jobs. {passed}/{attempts} tested configurations passed the requested checks. {pruned} configurations pruned. The eager gate promoted a built-in candidate in {promoted} job(s). Counts include repeated trials and exclude pruned configurations from the tested denominator.",
         ]
     )
     if shapes and (common := set.intersection(*(set(s) for s in shapes))):

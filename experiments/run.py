@@ -15,14 +15,23 @@ from kernelverdict.tuning import Policy, tune
 
 
 def run(plan: Path, root: Path, allow_source: bool = False):
-    root.mkdir(parents=True, exist_ok=False)
-    previous = {}
-    for row in json.loads(plan.read_text()):
+    rows = json.loads(plan.read_text())
+    names = set()
+    for row in rows:
         name = row["name"]
         if not name or name in (".", "..", "cache") or Path(name).name != name:
             raise ValueError("invalid job name")
         if row.get("source") and not allow_source:
             raise ValueError("inspect source first and pass --trusted-sources")
+        if name in names or ("transfer" in row and row["transfer"] not in names):
+            raise ValueError("duplicate name or invalid predecessor")
+        names.add(name)
+        Workload(**row["workload"])
+        Policy(**row.get("policy", {}))
+    root.mkdir(parents=True, exist_ok=False)
+    previous = {}
+    for row in rows:
+        name = row["name"]
         w = Workload(**row["workload"])
         p = Policy(**row.get("policy", {}))
         source = Path(row["source"]) if "source" in row else None

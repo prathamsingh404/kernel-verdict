@@ -1,0 +1,468 @@
+{
+  "workload": {
+    "op": "add",
+    "m": 97,
+    "n": 257,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "policy": {
+    "budget": 2,
+    "seconds": 300,
+    "seed": 42,
+    "method": "grid",
+    "repeats": 11,
+    "batch": 50,
+    "prune": true,
+    "strict": false,
+    "inductor": false,
+    "profile": false,
+    "headroom": 1024,
+    "limit": 2048
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": false,
+      "nsys": false,
+      "cuobjdump": true,
+      "nvdisasm": false
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.10",
+    "clocks.sm": "1822 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "17.99 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7037 MiB",
+    "utilization.gpu": "12 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "source": null,
+  "code": "5cefa00eb138f058f70045e53045c1f003d207e0d6b7dc596e820d056ae5df85",
+  "key": "97d7e0a3ed084ee61854bf9dcaaa9d9dab5aed92eb39310dfd35e7b94e839413",
+  "trials": {
+    "triton-128-4-1": {
+      "config": {
+        "tile": 128,
+        "warps": 4,
+        "stages": 1,
+        "backend": "triton"
+      },
+      "first_ms": 388.03295299999263,
+      "resources": {
+        "registers": 12,
+        "spills": 0,
+        "shared": 0,
+        "occupancy_upper": 1.0,
+        "mma_sync": false,
+        "vector_memory": false
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7661043230385867e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.713163843854966e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.733905802171008e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7734030274913872e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7661043230385867e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.713163843854966e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.733905802171008e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7734030274913872e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    },
+    "triton-256-4-1": {
+      "config": {
+        "tile": 256,
+        "warps": 4,
+        "stages": 1,
+        "backend": "triton"
+      },
+      "first_ms": 2.3558670000056736,
+      "resources": {
+        "registers": 16,
+        "spills": 0,
+        "shared": 0,
+        "occupancy_upper": 1.0,
+        "mma_sync": false,
+        "vector_memory": false
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7661043230385867e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.713163843854966e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.733905802171008e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7734030274913872e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7661043230385867e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.713163843854966e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.733905802171008e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7734030274913872e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    }
+  },
+  "preferred": [],
+  "reference": {
+    "normal": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7661043230385867e-08
+    },
+    "second": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.713163843854966e-08
+    },
+    "zero": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "tiny": {
+      "abs": 2.9103830456733704e-11,
+      "relative_l2": 2.733905802171008e-08
+    },
+    "extreme": {
+      "abs": 1.9073486328125e-06,
+      "relative_l2": 2.7734030274913872e-08
+    },
+    "constant": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "alternating": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  "batch": 50,
+  "order": [
+    [
+      "triton-128-4-1",
+      "eager",
+      "triton-256-4-1"
+    ],
+    [
+      "triton-256-4-1",
+      "eager",
+      "triton-128-4-1"
+    ],
+    [
+      "triton-256-4-1",
+      "triton-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-128-4-1",
+      "triton-256-4-1"
+    ],
+    [
+      "triton-128-4-1",
+      "triton-256-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-256-4-1",
+      "triton-128-4-1"
+    ],
+    [
+      "triton-128-4-1",
+      "triton-256-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-256-4-1",
+      "triton-128-4-1"
+    ],
+    [
+      "triton-128-4-1",
+      "eager",
+      "triton-256-4-1"
+    ],
+    [
+      "triton-256-4-1",
+      "eager",
+      "triton-128-4-1"
+    ],
+    [
+      "eager",
+      "triton-128-4-1",
+      "triton-256-4-1"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 17.660800218582153,
+        "mad": 4.553600549697876,
+        "minimum": 12.110719680786133,
+        "maximum": 73.70368003845215,
+        "samples": [
+          30.231680870056152,
+          18.551679849624634,
+          17.660800218582153,
+          17.94111967086792,
+          37.90528059005737,
+          73.70368003845215,
+          13.726719617843628,
+          12.311680316925049,
+          13.358080387115479,
+          12.110719680786133,
+          13.107199668884277
+        ]
+      },
+      "wall_us": {
+        "median": 17.15004,
+        "mad": 4.247160000000001,
+        "minimum": 11.84528,
+        "maximum": 72.22676,
+        "samples": [
+          29.36162,
+          18.143800000000002,
+          17.15004,
+          17.802239999999998,
+          36.11674,
+          72.22676,
+          13.41176,
+          12.09432,
+          13.556,
+          11.84528,
+          12.90288
+        ]
+      },
+      "logical_GBs": 16.93853032125043
+    },
+    "triton-128-4-1": {
+      "event_us": {
+        "median": 41.904640197753906,
+        "mad": 12.506880760192871,
+        "minimum": 27.803521156311035,
+        "maximum": 141.26144409179688,
+        "samples": [
+          28.845438957214355,
+          46.40960216522217,
+          43.97632122039795,
+          141.26144409179688,
+          45.720319747924805,
+          49.47391986846924,
+          41.904640197753906,
+          29.397759437561035,
+          29.33568000793457,
+          27.803521156311035,
+          28.06272029876709
+        ]
+      },
+      "wall_us": {
+        "median": 39.86024,
+        "mad": 10.088579999999997,
+        "minimum": 26.418499999999998,
+        "maximum": 132.6814,
+        "samples": [
+          27.67154,
+          44.35476,
+          41.55904,
+          132.6814,
+          45.52366,
+          46.93845999999999,
+          39.86024,
+          29.77166,
+          28.312779999999997,
+          26.418499999999998,
+          27.06942
+        ]
+      },
+      "logical_GBs": 7.138779824579769
+    },
+    "triton-256-4-1": {
+      "event_us": {
+        "median": 44.48383808135986,
+        "mad": 13.636476993560791,
+        "minimum": 27.946879863739014,
+        "maximum": 134.94400024414062,
+        "samples": [
+          134.94400024414062,
+          63.73824119567871,
+          55.890560150146484,
+          44.48383808135986,
+          34.54848051071167,
+          59.56416130065918,
+          38.92672061920166,
+          60.02175807952881,
+          30.847361087799072,
+          27.946879863739014,
+          32.48703956604004
+        ]
+      },
+      "wall_us": {
+        "median": 44.885979999999996,
+        "mad": 13.891239999999996,
+        "minimum": 26.660639999999997,
+        "maximum": 126.4532,
+        "samples": [
+          126.4532,
+          61.187659999999994,
+          52.661480000000005,
+          44.885979999999996,
+          33.87106,
+          62.327299999999994,
+          36.93386,
+          56.88062,
+          29.347379999999998,
+          26.660639999999997,
+          30.99474
+        ]
+      },
+      "logical_GBs": 6.7248693661024825
+    }
+  },
+  "winner": "eager",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.60",
+    "clocks.sm": "2715 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "21.58 W",
+    "power.limit": "[N/A]",
+    "memory.free": "6968 MiB",
+    "utilization.gpu": "6 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "elapsed_s": 3.600354683999967
+}
