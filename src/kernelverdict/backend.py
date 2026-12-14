@@ -15,11 +15,18 @@ class Candidate:
         self.workload = w
         self.config = c
         self.kernel = None
-        if c.backend != "triton":
+        self.native = None
+        if c.backend == "cuda":
+            from .native import CudaAdd
+
+            self.native = CudaAdd()
+        elif c.backend != "triton":
             raise ValueError(c.backend)
 
     def __call__(self, out, *xs):
         w, c = self.workload, self.config
+        if self.native is not None:
+            return self.native(out, *xs, c.tile)
         x = xs[0]
         y = xs[1] if len(xs) > 1 else x
         z = xs[2] if len(xs) > 2 else x

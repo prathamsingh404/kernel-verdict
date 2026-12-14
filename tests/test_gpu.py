@@ -40,3 +40,16 @@ def test_gemm(dtype):
             :1
         ],
     )
+
+
+def test_nvcc():
+    import shutil
+
+    from kernelverdict.backend import Candidate
+
+    if not shutil.which("nvcc"):
+        pytest.skip("nvcc")
+    w = Workload("add", 31, 257, layout="offset")
+    c = Candidate(w, grid(w)[-1])
+    with torch.cuda.stream(torch.cuda.Stream()):
+        print(verify(w, guarded(c)), c.native.log)
