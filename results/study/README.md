@@ -32,7 +32,7 @@ All median intervals in µs. Best candidate uses wall median among finalists. Se
 | [cuda](cuda/record.json) | add 128×1024 fp32 dense | 2/2 | cuda-128-4-1 | 18.17 | 28.33 | 17.98 | 26.17 | eager |
 | [projection](projection/record.json) | residual_rms 2048×2048 fp32 dense | 3/3 | triton-2048-4-1 | 207.59 | 127.63 | 189.20 | 118.50 | triton-2048-4-1 |
 
-At least one verified candidate in 27/27 jobs. 83/83 tested configurations passed the requested checks. 13 configurations pruned. The eager gate promoted a built-in candidate in 1 job(s). Counts include repeated trials and exclude pruned configurations from the tested denominator.
+At least one verified candidate in 27/27 jobs. 83/83 tested configurations passed the requested checks. 13 configurations pruned. The number of built-in promotions was 1. Counts include repeated trials and exclude pruned configurations from the tested denominator.
 
 ## Shape sensitivity
 
