@@ -57,9 +57,7 @@ def execute(a):
     from .tuning import Policy, tune
 
     w = Workload(a.op, a.m, a.n, a.dtype, a.layout, a.k)
-    folder = a.out or Path("runs") / datetime.now(UTC).strftime(
-        "%Y%m%dT%H%M%S%fZ"
-    )
+    folder = a.out or Path("runs") / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     if a.command == "graph":
         folder.mkdir(parents=True, exist_ok=False)
         data = graph(

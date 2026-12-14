@@ -22,3 +22,6 @@ Reviewed rules, roadmap, spec and recent compiler, submission and tuning diffs. 
 
 ## Review 6 · graph integration
 Checked MASTER_SPEC, AGENTS, roadmap, dispatch guards, signatures, timings, errors and graph diff. Tests test_dispatch and test_graph passed. 2048×2048 FP32 residual_rms, 128-column projection, three trials and Inductor. Before optimization two warps gave 108.72 µs against eager 182.66 and Inductor 132.17. Routed graph 2323.16 vs eager 339.62 and Inductor 358.25. Graph relative L2 stayed below 3e-7. 1000 metadata queries on Linux took 2.74 ms total versus 2024 ms on the mount. Moved metadata work to lookup misses. Inductor warned that SM count was insufficient for max_autotune_gemm. Preserve defaults. Next repeat with the installed CLI, then collect shape coverage.
+
+## Installed worker check
+At 29eeb6d unset PYTHONPATH and used kvbench doctor, kvbench tune residual_rms --m 2048 --n 2048 --budget 3 --batch 60 --inductor and kvbench graph residual_rms --m 2048 --n 2048 --batch 30 --inductor. Results in results/after. Two warps again won, 129.53 vs 221.19 µs. Routed graph 334.54 vs 374.92 µs eager, 329.34 µs Inductor. Eager and routed MADs 15.58 and 22.40. Failed the conservative graph gate. The separate processes reused the verified configuration. Keep these raw records even if future source hashes change.
