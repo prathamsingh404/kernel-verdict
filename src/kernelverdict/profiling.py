@@ -1,5 +1,6 @@
 """Compiler resources and a lower-bound traffic model, outside benchmark loops."""
 
+import hashlib
 from pathlib import Path
 
 import torch
@@ -14,10 +15,19 @@ def logical_bytes(w: Workload) -> int:
     ].itemsize
 
 
+def image_hashes(candidate) -> list[str]:
+    if candidate.kernel is not None:
+        return [hashlib.sha256(candidate.kernel.asm["cubin"]).hexdigest()]
+    return list(candidate.native.images)
+
+
 def resources(candidate, folder: Path) -> dict:
     k = candidate.kernel
     if k is None:
-        return {"compiler": getattr(candidate.native, "log", None)}
+        return {
+            "compiler": getattr(candidate.native, "log", None),
+            "cubin_sha256": image_hashes(candidate),
+        }
     folder.mkdir(parents=True, exist_ok=True)
     ptx = k.asm["ptx"]
     (folder / "code.ptx").write_text(ptx)
@@ -31,6 +41,7 @@ def resources(candidate, folder: Path) -> dict:
         hw["sm_shared"] // max(1, smem),
     )
     return {
+        "cubin_sha256": image_hashes(candidate),
         "registers": k.n_regs,
         "spills": k.n_spills,
         "shared": smem,

@@ -9,9 +9,10 @@ import torch
 from .contracts import TYPES, Workload, eager
 from .diagnostics import complete
 from .evidence import code_id, digest, fingerprint, load, write
+from .profiling import image_hashes
 from .space import Config
 from .timing import robust_win
-from .workloads import layout_of
+from .workloads import layout_of, make
 
 
 def register(data: dict, root: Path):
@@ -19,6 +20,22 @@ def register(data: dict, root: Path):
         return
     record = {"data": data, "sha256": digest(data)}
     write(root / (data["key"] + ".json"), record)
+
+
+def strict_trial(d: dict, trial: dict) -> bool:
+    policy = d["policy"]
+    images = trial["resources"].get("cubin_sha256")
+    if not images or d["source"]:
+        return False
+    expected = {
+        "workload": d["workload"],
+        "config": trial["config"],
+        "code": d["code"],
+        "source_sha256": None,
+        "cubin_sha256": images,
+        **{key: policy[key] for key in ("seed", "headroom", "limit")},
+    }
+    return complete(trial["diagnostics"], expected)
 
 
 def infer(op, xs):
@@ -91,7 +108,7 @@ class Dispatcher:
             return None
         trial = d["trials"][name]
         if trial["status"] != "verified" or (
-            self.strict and not complete(trial["diagnostics"])
+            self.strict and not strict_trial(d, trial)
         ):
             return None
         if not robust_win(d["timings"]["eager"], d["timings"][name]):
@@ -100,8 +117,22 @@ class Dispatcher:
         if c.name != name:
             return None
         try:
-            return Candidate(w, c)
-        except RuntimeError:
+            obj = Candidate(w, c)
+        except (RuntimeError, OSError):
+            return None
+        try:
+            if self.strict:
+                # Specialize on fresh scratch data once, before using the caller's inputs.
+                options = {k: d["policy"][k] for k in ("seed", "headroom", "limit")}
+                probe = make(w, **options)
+                if fingerprint(w, probe, True) != key:
+                    return None
+                obj.run(*probe)
+                torch.cuda.synchronize()
+                if image_hashes(obj) != trial["resources"]["cubin_sha256"]:
+                    return None
+            return obj
+        except (MemoryError, torch.cuda.OutOfMemoryError):
             return None
 
     def __call__(self, op, *xs):

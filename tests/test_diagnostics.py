@@ -12,3 +12,27 @@ def test_tool_specific_clean_summaries():
     assert not clean_summary("synccheck", "========= Warning: no launches\n" + CLEAN)
     assert not clean_summary("memcheck", "========= ERROR SUMMARY: 20 errors")
     assert not complete({"status": "pass", "checks": {}})
+
+
+def test_cross_scope_rejection():
+    from pathlib import Path
+
+    from kernelverdict.dispatch import strict_trial
+    from kernelverdict.evidence import load
+
+    data = load(Path("results/audit/strict-add.json"))
+    trial = next(iter(data["trials"].values()))
+    diag = trial["diagnostics"]
+    # A genuine clean log from another seed or binary must not unlock dispatch.
+    assert complete(diag, diag["scope"])
+    for change in (
+        {"seed": 99},
+        {"source_sha256": "different"},
+        {"cubin_sha256": ["other"]},
+    ):
+        assert not complete(diag, {**diag["scope"], **change})
+    assert not strict_trial(data, trial)
+    trial["resources"]["cubin_sha256"] = ["1" * 64]
+    assert not strict_trial(data, trial)
+    del diag["checks"]["initcheck"]
+    assert not complete(diag)

@@ -155,7 +155,14 @@ def tune(
             entry["normal"] = verify(w, obj.run, p.seed, **mem)
             gate = "sanitizer"
             entry["diagnostics"] = (
-                diagnose(w, c, source, seed=p.seed, **mem)
+                diagnose(
+                    w,
+                    c,
+                    source,
+                    images=entry["resources"]["cubin_sha256"],
+                    seed=p.seed,
+                    **mem,
+                )
                 if p.strict
                 else {"status": "not_requested"}
             )

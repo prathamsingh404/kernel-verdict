@@ -86,6 +86,7 @@ def diagnose(
     c,
     source: Path | None = None,
     *,
+    images: list[str],
     seed: int = 42,
     headroom: int = 1024,
     limit: int = 2048,
@@ -93,10 +94,13 @@ def diagnose(
 ) -> dict:
     if not shutil.which("compute-sanitizer"):
         return {"status": "missing"}
+    if not images:
+        return {"status": "missing_device_image"}
     version = subprocess.check_output(
         ["compute-sanitizer", "--version"], text=True, timeout=10
     )
     scope = {
+        "cubin_sha256": images,
         "workload": asdict(w),
         "config": asdict(c),
         "seed": seed,
@@ -128,9 +132,11 @@ def diagnose(
     return result
 
 
-def complete(result: dict) -> bool:
+def complete(result: dict, expected: dict | None = None) -> bool:
     """Do not accept partial evidence when reloading strict cache records."""
-    if result.get("status") != "pass":
+    if result.get("status") != "pass" or not result.get("scope"):
+        return False
+    if expected is not None and result["scope"] != expected:
         return False
     checks = result.get("checks", {})
     for tool in TOOLS:
@@ -152,6 +158,7 @@ if __name__ == "__main__":
     from .backend import Candidate
     from .contracts import Workload
     from .external import submission
+    from .profiling import image_hashes
     from .space import Config
     from .verification import guarded, verify
 
@@ -163,5 +170,9 @@ if __name__ == "__main__":
     candidate = submission(w, c, src) if src else Candidate(w, c)
     options = {key: scope[key] for key in ("seed", "headroom", "limit")}
     verify(w, guarded(candidate), **options)
+    if image_hashes(candidate) != scope["cubin_sha256"]:
+        raise RuntimeError("different guarded GPU binary")
     verify(w, candidate.run, **options)
+    if image_hashes(candidate) != scope["cubin_sha256"]:
+        raise RuntimeError("different GPU binary")
     print("KV_VERIFIED " + digest(scope), flush=True)
