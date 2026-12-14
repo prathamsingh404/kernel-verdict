@@ -1,0 +1,483 @@
+{
+  "workload": {
+    "op": "add",
+    "m": 128,
+    "n": 1024,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "policy": {
+    "budget": 1,
+    "seconds": 600,
+    "seed": 103,
+    "method": "grid",
+    "repeats": 11,
+    "batch": 50,
+    "prune": true,
+    "strict": true,
+    "inductor": false,
+    "profile": true,
+    "headroom": 1024,
+    "limit": 2048
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": true,
+      "nsys": true,
+      "cuobjdump": true,
+      "nvdisasm": true
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "55.00",
+    "clocks.sm": "2370 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "17.76 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7592 MiB",
+    "utilization.gpu": "0 %",
+    "display_active": "Disabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "source": "source.cu",
+  "code": "338a3302f52c16bab43c8e657c530c37ea9675356a4a904e9f59abb6f532a6ab",
+  "key": "df115f5e558dfb7203532761415c76171808551c1e4cc7f98006dc87afda78de",
+  "trials": {
+    "cuda-128-4-1": {
+      "config": {
+        "tile": 128,
+        "warps": 4,
+        "stages": 1,
+        "backend": "cuda"
+      },
+      "first_ms": 15.823119000060615,
+      "resources": {
+        "compiler": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function '_Z3addPKfS0_Pfiii' for 'sm_120'\nptxas info    : Function properties for _Z3addPKfS0_Pfiii\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 12 registers, used 0 barriers\nptxas info    : Compile time = 8.564 ms\n",
+        "cubin_sha256": [
+          "54a4176ffed7f9873896bfd22d75cbe288d14b3e82acec5ce5cad864d61688dd",
+          "687c5a0fef9d49cd2143ae9dc174e58d8d68f92c4fb351567f6d874e32e5f7cd"
+        ]
+      },
+      "guarded": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7441041605871908e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7403850712496742e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7633960236682934e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7452062228699706e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7441041605871908e-08
+        },
+        "second": {
+          "abs": 2.384185791015625e-07,
+          "relative_l2": 2.7403850712496742e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9103830456733704e-11,
+          "relative_l2": 2.7633960236682934e-08
+        },
+        "extreme": {
+          "abs": 1.9073486328125e-06,
+          "relative_l2": 2.7452062228699706e-08
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "diagnostics": {
+        "format": 2,
+        "status": "pass",
+        "scope": {
+          "cubin_sha256": [
+            "54a4176ffed7f9873896bfd22d75cbe288d14b3e82acec5ce5cad864d61688dd",
+            "687c5a0fef9d49cd2143ae9dc174e58d8d68f92c4fb351567f6d874e32e5f7cd"
+          ],
+          "workload": {
+            "op": "add",
+            "m": 128,
+            "n": 1024,
+            "dtype": "fp32",
+            "layout": "dense",
+            "k": 0
+          },
+          "config": {
+            "tile": 128,
+            "warps": 4,
+            "stages": 1,
+            "backend": "cuda"
+          },
+          "seed": 103,
+          "headroom": 1024,
+          "limit": 2048,
+          "source_sha256": "7df2b35320f7015187bd8c8cee1e97df8e0c6421ad895a11bb5ffda6f77f8a52",
+          "code": "338a3302f52c16bab43c8e657c530c37ea9675356a4a904e9f59abb6f532a6ab"
+        },
+        "version": "Version 2025.1.0.0 (build 35583870) (public-release)",
+        "checks": {
+          "memcheck": {
+            "status": "pass",
+            "phases": {
+              "both": {
+                "status": "pass",
+                "returncode": 0,
+                "seconds": 9.937,
+                "log": "========= COMPUTE-SANITIZER\n========= ERROR SUMMARY: 0 errors\n",
+                "target": "KV_VERIFIED 7676485490bed45e59cc542c6c7536f9e2caa9e8d663bd1013320b73a69769a5\n"
+              }
+            }
+          },
+          "initcheck": {
+            "status": "pass",
+            "phases": {
+              "both": {
+                "status": "pass",
+                "returncode": 0,
+                "seconds": 10.051,
+                "log": "========= COMPUTE-SANITIZER\n========= ERROR SUMMARY: 0 errors\n",
+                "target": "KV_VERIFIED 2b4457163c1a98a888a42d71191ca0c759a5c3f2bd145d1b97853d7f36f9f64e\n"
+              }
+            }
+          },
+          "racecheck": {
+            "status": "pass",
+            "phases": {
+              "both": {
+                "status": "pass",
+                "returncode": 0,
+                "seconds": 17.977,
+                "log": "========= COMPUTE-SANITIZER\n========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)\n",
+                "target": "KV_VERIFIED 397d5b35639230b43e6df5310fdd9c2db816bac1ac23747a5ba8fc55982155e3\n"
+              }
+            }
+          },
+          "synccheck": {
+            "status": "pass",
+            "phases": {
+              "both": {
+                "status": "pass",
+                "returncode": 0,
+                "seconds": 9.018,
+                "log": "========= COMPUTE-SANITIZER\n========= ERROR SUMMARY: 0 errors\n",
+                "target": "KV_VERIFIED 67ff9b61a731f9f932e3dd4b3876c5fb50a9660a586075a34961f8b5b1e5c3d9\n"
+              }
+            }
+          }
+        }
+      },
+      "status": "verified"
+    }
+  },
+  "preferred": [],
+  "reference": {
+    "normal": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7441041605871908e-08
+    },
+    "second": {
+      "abs": 2.384185791015625e-07,
+      "relative_l2": 2.7403850712496742e-08
+    },
+    "zero": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "tiny": {
+      "abs": 2.9103830456733704e-11,
+      "relative_l2": 2.7633960236682934e-08
+    },
+    "extreme": {
+      "abs": 1.9073486328125e-06,
+      "relative_l2": 2.7452062228699706e-08
+    },
+    "constant": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "alternating": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    }
+  },
+  "host_clock": "CLOCK_MONOTONIC_RAW",
+  "batch": 50,
+  "order": [
+    [
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1"
+    ],
+    [
+      "cuda-128-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "cuda-128-4-1"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 23.134078979492188,
+        "mad": 6.876161098480225,
+        "minimum": 12.878719568252563,
+        "maximum": 57.17951774597168,
+        "samples": [
+          57.17951774597168,
+          31.15583896636963,
+          16.494719982147217,
+          12.878719568252563,
+          23.134078979492188,
+          30.010240077972412,
+          13.87328028678894,
+          13.719680309295654,
+          17.82271981239319,
+          25.516159534454346,
+          26.14464044570923
+        ]
+      },
+      "wall_us": {
+        "median": 24.93952,
+        "mad": 7.269260000000003,
+        "minimum": 13.60652,
+        "maximum": 59.9141,
+        "samples": [
+          59.9141,
+          32.208780000000004,
+          17.18424,
+          13.60652,
+          24.93952,
+          31.384619999999998,
+          16.2162,
+          14.47954,
+          18.6704,
+          26.18508,
+          26.9325
+        ]
+      },
+      "logical_GBs": 67.98904773318647,
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_",
+            "start_ns": 0,
+            "duration_ns": 2016,
+            "correlation_id": 54759,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              128,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "registers_per_thread": 40,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 0
+          }
+        ]
+      },
+      "kernels": [
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_"
+      ]
+    },
+    "cuda-128-4-1": {
+      "event_us": {
+        "median": 26.287999153137207,
+        "mad": 2.997119426727295,
+        "minimum": 20.19968032836914,
+        "maximum": 125.17120361328125,
+        "samples": [
+          125.17120361328125,
+          25.290238857269287,
+          20.19968032836914,
+          23.678081035614014,
+          31.322879791259766,
+          27.553279399871826,
+          36.487040519714355,
+          28.202879428863525,
+          23.290879726409912,
+          26.287999153137207,
+          21.49696111679077
+        ]
+      },
+      "wall_us": {
+        "median": 27.5817,
+        "mad": 3.492940000000001,
+        "minimum": 21.210160000000002,
+        "maximum": 133.04198,
+        "samples": [
+          133.04198,
+          26.22636,
+          21.210160000000002,
+          24.34222,
+          32.04586,
+          28.62666,
+          37.17308,
+          29.04804,
+          24.08876,
+          27.5817,
+          22.469520000000003
+        ]
+      },
+      "logical_GBs": 59.83201653490219,
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "_Z3addPKfS0_Pfiii",
+            "start_ns": 0,
+            "duration_ns": 2945,
+            "correlation_id": 54760,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              128,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "registers_per_thread": 16,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 0
+          }
+        ]
+      },
+      "kernels": [
+        "_Z3addPKfS0_Pfiii"
+      ]
+    }
+  },
+  "winner": "eager",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.10",
+    "clocks.sm": "2205 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "18.14 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7592 MiB",
+    "utilization.gpu": "0 %",
+    "display_active": "Disabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "elapsed_s": 47.64442011999995,
+  "missing_evidence": [],
+  "comparisons": {
+    "cuda-128-4-1": {
+      "eager": false
+    }
+  },
+  "with_profile_s": 47.692779685999994
+}

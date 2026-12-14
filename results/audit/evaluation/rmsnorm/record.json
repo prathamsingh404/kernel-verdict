@@ -1,0 +1,485 @@
+{
+  "workload": {
+    "op": "rmsnorm",
+    "m": 97,
+    "n": 257,
+    "dtype": "fp32",
+    "layout": "stride",
+    "k": 0
+  },
+  "policy": {
+    "budget": 2,
+    "seconds": 300,
+    "seed": 42,
+    "method": "grid",
+    "repeats": 11,
+    "batch": 50,
+    "prune": true,
+    "strict": false,
+    "inductor": false,
+    "profile": false,
+    "headroom": 1024,
+    "limit": 2048
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": true,
+      "nsys": true,
+      "cuobjdump": true,
+      "nvdisasm": true
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "55.10",
+    "clocks.sm": "2715 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "19.62 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7644 MiB",
+    "utilization.gpu": "0 %",
+    "display_active": "Disabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "source": null,
+  "code": "338a3302f52c16bab43c8e657c530c37ea9675356a4a904e9f59abb6f532a6ab",
+  "key": "1324f5b9d7e79e2ae2d0a7103a6da8aa369ec93c9ad4b2635b7bedaab677f0db",
+  "trials": {
+    "triton-512-4-1": {
+      "config": {
+        "tile": 512,
+        "warps": 4,
+        "stages": 1,
+        "backend": "triton"
+      },
+      "first_ms": 5.814170999997259,
+      "resources": {
+        "cubin_sha256": [
+          "12eb595f780901d5211c13bda13fd6d53fe93ec2592597a2fb1e7ceb23a3f696"
+        ],
+        "registers": 17,
+        "spills": 0,
+        "shared": 16,
+        "occupancy_upper": 1.0,
+        "mma_sync": false,
+        "vector_memory": false
+      },
+      "guarded": {
+        "normal": {
+          "abs": 4.164630240666156e-07,
+          "relative_l2": 5.140462043860717e-08
+        },
+        "second": {
+          "abs": 4.2570392277951896e-07,
+          "relative_l2": 4.716171910985862e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 1.0596393817952077e-08,
+          "relative_l2": 4.898360227926641e-08
+        },
+        "extreme": {
+          "abs": 3.9719929212367333e-07,
+          "relative_l2": 4.754677158790262e-08
+        },
+        "constant": {
+          "abs": 5.1926344224462184e-08,
+          "relative_l2": 5.192680578991501e-08
+        },
+        "alternating": {
+          "abs": 6.643230565650526e-08,
+          "relative_l2": 6.643263781720314e-08
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 4.164630240666156e-07,
+          "relative_l2": 5.140462043860717e-08
+        },
+        "second": {
+          "abs": 4.2570392277951896e-07,
+          "relative_l2": 4.716171910985862e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 1.0596393817952077e-08,
+          "relative_l2": 4.898360227926641e-08
+        },
+        "extreme": {
+          "abs": 3.9719929212367333e-07,
+          "relative_l2": 4.754677158790262e-08
+        },
+        "constant": {
+          "abs": 5.1926344224462184e-08,
+          "relative_l2": 5.192680578991501e-08
+        },
+        "alternating": {
+          "abs": 6.643230565650526e-08,
+          "relative_l2": 6.643263781720314e-08
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    },
+    "triton-512-2-1": {
+      "config": {
+        "tile": 512,
+        "warps": 2,
+        "stages": 1,
+        "backend": "triton"
+      },
+      "first_ms": 9.024025000030633,
+      "resources": {
+        "cubin_sha256": [
+          "c495b5ac06185b935a803df1d0ce0facdce17f51d608643e3dc34a05e0696e61"
+        ],
+        "registers": 21,
+        "spills": 0,
+        "shared": 8,
+        "occupancy_upper": 1.0,
+        "mma_sync": false,
+        "vector_memory": false
+      },
+      "guarded": {
+        "normal": {
+          "abs": 4.164630240666156e-07,
+          "relative_l2": 4.8971992379739436e-08
+        },
+        "second": {
+          "abs": 4.306894543226747e-07,
+          "relative_l2": 4.95022662477222e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 1.0596393817952077e-08,
+          "relative_l2": 4.898360227926641e-08
+        },
+        "extreme": {
+          "abs": 5.09319141084319e-07,
+          "relative_l2": 4.726908327147998e-08
+        },
+        "constant": {
+          "abs": 5.1926344224462184e-08,
+          "relative_l2": 5.192680578991501e-08
+        },
+        "alternating": {
+          "abs": 6.643230565650526e-08,
+          "relative_l2": 6.643263781720314e-08
+        }
+      },
+      "normal": {
+        "normal": {
+          "abs": 4.164630240666156e-07,
+          "relative_l2": 4.8971992379739436e-08
+        },
+        "second": {
+          "abs": 4.306894543226747e-07,
+          "relative_l2": 4.95022662477222e-08
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 1.0596393817952077e-08,
+          "relative_l2": 4.898360227926641e-08
+        },
+        "extreme": {
+          "abs": 5.09319141084319e-07,
+          "relative_l2": 4.726908327147998e-08
+        },
+        "constant": {
+          "abs": 5.1926344224462184e-08,
+          "relative_l2": 5.192680578991501e-08
+        },
+        "alternating": {
+          "abs": 6.643230565650526e-08,
+          "relative_l2": 6.643263781720314e-08
+        }
+      },
+      "diagnostics": {
+        "status": "not_requested"
+      },
+      "status": "verified"
+    }
+  },
+  "preferred": [],
+  "reference": {
+    "normal": {
+      "abs": 3.873446670077385e-07,
+      "relative_l2": 5.5370812689844814e-08
+    },
+    "second": {
+      "abs": 4.492267207112377e-07,
+      "relative_l2": 5.163367536830328e-08
+    },
+    "zero": {
+      "abs": 0.0,
+      "relative_l2": 0.0
+    },
+    "tiny": {
+      "abs": 1.0596393817952077e-08,
+      "relative_l2": 4.898360227926641e-08
+    },
+    "extreme": {
+      "abs": 4.304637513108389e-07,
+      "relative_l2": 5.608365438762926e-08
+    },
+    "constant": {
+      "abs": 5.1926344224462184e-08,
+      "relative_l2": 5.192680578991501e-08
+    },
+    "alternating": {
+      "abs": 1.260369504318959e-07,
+      "relative_l2": 1.2603758061507257e-07
+    }
+  },
+  "host_clock": "CLOCK_MONOTONIC_RAW",
+  "batch": 50,
+  "order": [
+    [
+      "triton-512-4-1",
+      "eager",
+      "triton-512-2-1"
+    ],
+    [
+      "triton-512-2-1",
+      "eager",
+      "triton-512-4-1"
+    ],
+    [
+      "triton-512-2-1",
+      "triton-512-4-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-512-4-1",
+      "triton-512-2-1"
+    ],
+    [
+      "triton-512-4-1",
+      "triton-512-2-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-512-2-1",
+      "triton-512-4-1"
+    ],
+    [
+      "triton-512-4-1",
+      "triton-512-2-1",
+      "eager"
+    ],
+    [
+      "eager",
+      "triton-512-2-1",
+      "triton-512-4-1"
+    ],
+    [
+      "triton-512-4-1",
+      "eager",
+      "triton-512-2-1"
+    ],
+    [
+      "triton-512-2-1",
+      "eager",
+      "triton-512-4-1"
+    ],
+    [
+      "eager",
+      "triton-512-4-1",
+      "triton-512-2-1"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 49.93919849395752,
+        "mad": 12.113277912139893,
+        "minimum": 34.990079402923584,
+        "maximum": 84.85759735107422,
+        "samples": [
+          54.10751819610596,
+          78.89535903930664,
+          49.93919849395752,
+          34.990079402923584,
+          44.515838623046875,
+          84.85759735107422,
+          71.65696144104004,
+          74.88192081451416,
+          41.01823806762695,
+          37.82592058181763,
+          38.87104034423828
+        ]
+      },
+      "wall_us": {
+        "median": 54.4713,
+        "mad": 15.957319999999996,
+        "minimum": 35.81772,
+        "maximum": 85.91144,
+        "samples": [
+          56.79366,
+          79.85208,
+          54.4713,
+          35.81772,
+          45.32956,
+          85.91144,
+          72.78102,
+          76.53605999999999,
+          41.96424,
+          38.513980000000004,
+          39.60444
+        ]
+      },
+      "logical_GBs": 3.993496211680903
+    },
+    "triton-512-4-1": {
+      "event_us": {
+        "median": 28.730239868164062,
+        "mad": 4.841599464416504,
+        "minimum": 23.221759796142578,
+        "maximum": 42.855682373046875,
+        "samples": [
+          42.855682373046875,
+          27.032959461212158,
+          41.45023822784424,
+          34.00831937789917,
+          23.88864040374756,
+          28.730239868164062,
+          29.986560344696045,
+          27.061119079589844,
+          23.221759796142578,
+          24.549119472503662,
+          37.99936056137085
+        ]
+      },
+      "wall_us": {
+        "median": 30.86286,
+        "mad": 5.588480000000001,
+        "minimum": 23.93646,
+        "maximum": 46.14992,
+        "samples": [
+          46.14992,
+          28.715419999999998,
+          42.37864,
+          35.1617,
+          24.76502,
+          31.000300000000003,
+          30.86286,
+          27.79732,
+          23.93646,
+          25.27438,
+          39.02996
+        ]
+      },
+      "logical_GBs": 6.941536197231347
+    },
+    "triton-512-2-1": {
+      "event_us": {
+        "median": 29.163520336151123,
+        "mad": 3.936638832092285,
+        "minimum": 22.853119373321533,
+        "maximum": 57.041921615600586,
+        "samples": [
+          28.64448070526123,
+          34.751999378204346,
+          26.786561012268066,
+          26.435840129852295,
+          29.163520336151123,
+          57.041921615600586,
+          33.10015916824341,
+          39.380478858947754,
+          26.784000396728516,
+          22.853119373321533,
+          44.213762283325195
+        ]
+      },
+      "wall_us": {
+        "median": 29.985,
+        "mad": 3.9307799999999986,
+        "minimum": 23.5802,
+        "maximum": 58.8401,
+        "samples": [
+          29.542579999999997,
+          35.594319999999996,
+          27.57548,
+          27.286739999999998,
+          29.985,
+          58.8401,
+          33.91578,
+          41.69074,
+          27.59712,
+          23.5802,
+          45.31012
+        ]
+      },
+      "logical_GBs": 6.838406258958523
+    }
+  },
+  "winner": "eager",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "54.90",
+    "clocks.sm": "2347 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "20.05 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7642 MiB",
+    "utilization.gpu": "7 %",
+    "display_active": "Disabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "elapsed_s": 0.9928355129999318,
+  "missing_evidence": [],
+  "comparisons": {
+    "triton-512-4-1": {
+      "eager": false
+    },
+    "triton-512-2-1": {
+      "eager": false
+    }
+  },
+  "with_profile_s": 0.992892041999994
+}
