@@ -63,6 +63,10 @@ class Workload:
 
 
 def eager(op: str, x: torch.Tensor, y=None, z=None) -> torch.Tensor:
+    return _apply(op, x, y, z).contiguous()
+
+
+def _apply(op: str, x: torch.Tensor, y=None, z=None) -> torch.Tensor:
     if op == "add":
         return x + y
     if op == "silu":

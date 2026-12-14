@@ -22,3 +22,12 @@ def test_contract():
     ]:
         with pytest.raises(ValueError):
             Workload(op, m, n)
+
+
+@pytest.mark.parametrize("op", OPS)
+def test_dense_output(op):
+    from kernelverdict.workloads import make
+
+    w = Workload(op, 13, 66, layout="transpose", k=17 if op == "matmul" else 0)
+    xs = make(w, device="cpu")
+    assert eager(op, *xs).is_contiguous()
