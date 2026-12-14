@@ -25,14 +25,23 @@ def code_id() -> str:
     )
 
 
-def fingerprint(w, xs, strict: bool) -> str:
+def fingerprint(w, xs, strict):
+    return scope_key(
+        w,
+        tuple((t.stride(), t.storage_offset(), t.data_ptr() % 16) for t in xs),
+        strict,
+    )
+
+
+@lru_cache(maxsize=256)
+def scope_key(w, signature, strict):
     return digest(
         [
             code_id(),
             discover(),
             asdict(w),
             strict,
-            [(list(t.stride()), t.storage_offset(), t.data_ptr() % 16) for t in xs],
+            signature,
         ]
     )
 

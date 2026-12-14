@@ -68,7 +68,10 @@ class Dispatcher:
         self.last = "eager"
         self.lookup = lru_cache(maxsize=128)(self._read)
 
-    def _read(self, w, key, stamp):
+    def refresh(self):
+        self.lookup.cache_clear()
+
+    def _read(self, w, key):
         from .backend import Candidate
 
         record = load(self.root / (key + ".json"))
@@ -95,7 +98,10 @@ class Dispatcher:
         c = Config(**trial["config"])
         if c.name != name:
             return None
-        return Candidate(w, c)
+        try:
+            return Candidate(w, c)
+        except RuntimeError:
+            return None
 
     def __call__(self, op, *xs):
         self.last = "eager"
@@ -103,8 +109,7 @@ class Dispatcher:
             w = infer(op, xs)
             if w:
                 key = fingerprint(w, xs, self.strict)
-                stamp = (self.root / (key + ".json")).stat().st_mtime_ns
-                obj = self.lookup(w, key, stamp)
+                obj = self.lookup(w, key)
                 if obj is not None:
                     out = obj.run(*xs)
                     self.last = obj.config.name
