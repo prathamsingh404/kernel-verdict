@@ -14,7 +14,7 @@ from .diagnostics import diagnose
 from .evidence import code_id, fingerprint, write
 from .external import submission
 from .hardware import discover, telemetry
-from .profiling import logical_bytes, profile_cohort, resources
+from .profiling import logical_bytes, missing_evidence, profile_cohort, resources
 from .space import schedule
 from .timing import benchmark, robust_win
 from .verification import guarded, verify
@@ -200,5 +200,17 @@ def tune(
     data.update(winner=winner, after=telemetry(), elapsed_s=time.monotonic() - start)
     if p.profile:
         profile_cohort(cohort, xs, timings, folder)
+    data["missing_evidence"] = missing_evidence(timings, p.profile, p.inductor)
+    data["comparisons"] = {
+        k: {
+            base: robust_win(timings[base], timings[k])
+            for base in ("eager", "inductor")
+            if base in timings
+        }
+        for k in eligible
+    }
+    if data["missing_evidence"]:
+        data["winner"] = "eager"
+    data["with_profile_s"] = time.monotonic() - start
     write(folder / "record.json", data)
     return data

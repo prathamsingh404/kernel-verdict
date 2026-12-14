@@ -76,6 +76,7 @@ def profile_cohort(cohort, xs, timings, folder):
     from .evidence import write
 
     backend, _, failure = initialize()
+    folder.mkdir(parents=True, exist_ok=True)
     for name, fn in cohort.items():
         dest = folder / (name + ".json")
         row = timings[name]
@@ -92,3 +93,14 @@ def profile_cohort(cohort, xs, timings, folder):
                 raise RuntimeError("No CUDA activities returned")
         except Exception as exc:
             row["profile_error"] = str(exc)[:500]
+
+
+def missing_evidence(timings, profile: bool, inductor: bool) -> list[str]:
+    missing = []
+    if inductor and "inductor" not in timings:
+        missing.append("inductor")
+    if profile:
+        for name, row in timings.items():
+            if "profile_error" in row or not row.get("kernels"):
+                missing.append(f"profile/{name}")
+    return missing

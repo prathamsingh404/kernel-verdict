@@ -172,6 +172,9 @@ def execute(a):
         t["status"] == "verified" for t in data["trials"].values()
     ):
         raise SystemExit(2)
+    if data["missing_evidence"]:
+        print("incomplete", *data["missing_evidence"], file=sys.stderr)
+        raise SystemExit(3)
 
 
 def main():

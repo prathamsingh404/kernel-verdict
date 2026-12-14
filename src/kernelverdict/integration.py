@@ -1,13 +1,15 @@
 """Projection graph with dispatch included in every measured invocation."""
 
+from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
 from .contracts import Workload, eager, oracle
 from .dispatch import Dispatcher
-from .evidence import write
-from .profiling import profile_cohort
+from .evidence import code_id, fingerprint, write
+from .hardware import discover, telemetry
+from .profiling import missing_evidence, profile_cohort
 from .timing import benchmark, robust_win
 from .workloads import make
 
@@ -41,12 +43,28 @@ def graph(
     ref = oracle(w.op, x, y).to(x.dtype).double() @ weight.double()
     router = Dispatcher(root, strict)
     fns = {"eager": Project(w.op, eager), "routed": Project(w.op, router)}
-    data = {"shape": list(x.shape), "op": w.op, "seed": seed, "errors": {}}
+    data = {
+        "shape": list(x.shape),
+        "op": w.op,
+        "seed": seed,
+        "errors": {},
+        "workload": asdict(w),
+        "code": code_id(),
+        "key": fingerprint(w, (x, y), strict),
+        "hardware": discover(),
+        "before": telemetry(),
+        "strict": strict,
+        "profile": profile,
+        "inductor": inductor,
+        "projection_width": weight.shape[1],
+    }
     if inductor:
         try:
             compiled = torch.compile(fns["eager"], fullgraph=True)
             compiled(*xs)
             fns["inductor"] = compiled
+        except (MemoryError, torch.cuda.OutOfMemoryError):
+            raise
         except Exception as exc:
             data["compile_error"] = str(exc)[:500]
     for k, f in fns.items():
@@ -61,10 +79,19 @@ def graph(
         data["errors"][k] = {"abs": delta.abs().max().item(), "relative_l2": ratio}
     data.update(benchmark(fns, xs, repeats, batch, seed))
     data["route"] = router.last
-    data["improved"] = router.last != "eager" and robust_win(
-        data["timings"]["eager"], data["timings"]["routed"]
-    )
+    data["after"] = telemetry()
+    data["comparisons"] = {
+        base: robust_win(data["timings"][base], data["timings"]["routed"])
+        for base in ("eager", "inductor")
+        if base in data["timings"]
+    }
     if profile:
-        profile_cohort(fns, xs, data["timings"], path.parent)
+        profile_cohort(fns, xs, data["timings"], path.parent / "graph-traces")
+    data["missing_evidence"] = missing_evidence(data["timings"], profile, inductor)
+    data["improved"] = (
+        router.last != "eager"
+        and data["comparisons"]["eager"]
+        and not data["missing_evidence"]
+    )
     write(path, data)
     return data

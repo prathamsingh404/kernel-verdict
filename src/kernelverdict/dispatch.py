@@ -101,6 +101,7 @@ class Dispatcher:
             or d["source"]
             or d["workload"] != asdict(w)
             or d["policy"]["strict"] != self.strict
+            or d.get("missing_evidence")
         ):
             return None
         name = d["winner"]

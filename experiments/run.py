@@ -6,17 +6,22 @@ import json
 import signal
 from pathlib import Path
 
-from kernelverdict.contracts import Workload
-from kernelverdict.dispatch import register
-from kernelverdict.evidence import write
-from kernelverdict.integration import graph
-from kernelverdict.proposals import parse
-from kernelverdict.tuning import Policy, tune
-
 
 def run(plan: Path, root: Path, allow_source: bool = False):
     rows = json.loads(plan.read_text())
+    if any(row.get("policy", {}).get("profile") for row in rows):
+        from kernelverdict.activity import initialize
+
+        initialize()
+    from kernelverdict.contracts import Workload
+    from kernelverdict.dispatch import register
+    from kernelverdict.evidence import write
+    from kernelverdict.integration import graph
+    from kernelverdict.proposals import parse
+    from kernelverdict.tuning import Policy, tune
+
     names = set()
+    incomplete = []
     for row in rows:
         name = row["name"]
         if not name or name in (".", "..", "cache") or Path(name).name != name:
@@ -27,7 +32,11 @@ def run(plan: Path, root: Path, allow_source: bool = False):
             raise ValueError("duplicate name or invalid predecessor")
         names.add(name)
         Workload(**row["workload"])
-        Policy(**row.get("policy", {}))
+        p = Policy(**row.get("policy", {}))
+        if p.method == "llm":
+            raise ValueError(
+                "use kvbench tune --method llm in an isolated worker for live search"
+            )
     root.mkdir(parents=True, exist_ok=False)
     previous = {}
     for row in rows:
@@ -49,6 +58,10 @@ def run(plan: Path, root: Path, allow_source: bool = False):
             d = tune(w, p, root / name, source, preferred)
             previous[name] = d
             register(d, root / "cache")
+            if d["missing_evidence"] or not any(
+                v["status"] == "verified" for v in d["trials"].values()
+            ):
+                incomplete.append(name)
             print(
                 d["winner"],
                 {k: round(t["event_us"]["median"], 2) for k, t in d["timings"].items()},
@@ -64,16 +77,22 @@ def run(plan: Path, root: Path, allow_source: bool = False):
                     p.seed + 100,
                     p.repeats,
                     30,
+                    profile=p.profile,
                 )
+                if g["missing_evidence"]:
+                    incomplete.append(name + "/graph")
                 print("graph", g["route"], g["improved"], flush=True)
         except (MemoryError, RuntimeError) as exc:
             write(root / name / "failure.json", {"error": str(exc)})
             raise
         except ValueError as exc:
             write(root / name / "failure.json", {"error": str(exc)})
+            incomplete.append(name)
             print(exc, flush=True)
         finally:
             signal.alarm(0)
+    if incomplete:
+        raise SystemExit("incomplete jobs: " + ", ".join(incomplete))
 
 
 if __name__ == "__main__":

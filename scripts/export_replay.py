@@ -42,7 +42,9 @@ def export(run: Path, folder: Path, candidate: str | None = None):
     actual = fn.run(*xs)
     errors = compare(w, actual, oracle(w.op, *xs))
     binary = fn.kernel.asm["cubin"]
-    if binary != (run / name / "code.cubin").read_bytes():
+    if binary != (run / name / "code.cubin").read_bytes() or trial["resources"].get(
+        "cubin_sha256"
+    ) != [hashlib.sha256(binary).hexdigest()]:
         raise ValueError("compiled binary changed")
     ptx = fn.kernel.asm["ptx"]
     entry = re.search(r"\.entry\s+reduce_row\(([^)]*)\)", ptx)
