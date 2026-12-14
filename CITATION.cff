@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Cite this software and the exact revision used in an experiment."
+title: "KernelVerdict"
+type: software
+authors:
+  - name: "KernelVerdict contributors"
+repository-code: "https://github.com/prathamsingh404/kernel-verdict"
+version: "0.1.0"
+license: MIT
