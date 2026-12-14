@@ -10,6 +10,7 @@ import torch
 
 from kernelverdict.backend import Candidate
 from kernelverdict.contracts import Workload
+from kernelverdict.dispatch import strict_trial
 from kernelverdict.evidence import code_id, fingerprint, load, write
 from kernelverdict.space import Config
 from kernelverdict.verification import compare, oracle
@@ -35,7 +36,15 @@ def export(run: Path, folder: Path, candidate: str | None = None):
     ):
         raise ValueError("requires verified built-in Triton")
     policy = record["policy"]
-    xs = make(w, seed=policy["seed"])
+    if (
+        not policy["profile"]
+        or record.get("missing_evidence")
+        or (policy["strict"] and not strict_trial(record, trial))
+    ):
+        raise ValueError("incomplete launch evidence")
+    xs = make(
+        w, seed=policy["seed"], headroom=policy["headroom"], limit=policy["limit"]
+    )
     if fingerprint(w, xs, policy["strict"]) != record["key"]:
         raise ValueError("run belongs to another environment")
     fn = Candidate(w, config)
@@ -62,7 +71,10 @@ def export(run: Path, folder: Path, candidate: str | None = None):
         getattr(metadata, k, 0) for k in ("global_scratch_size", "profile_scratch_size")
     ):
         raise ValueError("scratch arguments unsupported")
-    events = record["timings"][name]["activity"]["events"]
+    activity = record["timings"][name]["activity"]
+    if activity["backend"] != "cupti" or activity["dropped"]:
+        raise ValueError("requires complete CUPTI activities")
+    events = activity["events"]
     if (
         len(events) != 1
         or events[0]["name"] != "reduce_row"
@@ -82,6 +94,8 @@ def export(run: Path, folder: Path, candidate: str | None = None):
         (folder / key).write_bytes(value)
     gpu = UUID(str(torch.cuda.get_device_properties(0).uuid))
     manifest = {
+        "device": record["hardware"]["name"],
+        "cc": f"{record['hardware']['cc'] / 10:.1f}",
         "candidate": name,
         "key": record["key"],
         "code": record["code"],

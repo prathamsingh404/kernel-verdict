@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,9 @@ def parse(text: str, launch: dict) -> dict:
     units, row = rows
     if (
         row["Kernel Name"] != "reduce_row"
+        or row["device__attribute_display_name"]
+        != launch.get("device", row["device__attribute_display_name"])
+        or row["CC"] != launch.get("cc", row["CC"])
         or row["Block Size"] != f"({launch['threads']}, 1, 1)"
         or row["Grid Size"] != f"({launch['m']}, 1, 1)"
     ):
@@ -44,6 +48,11 @@ def parse(text: str, launch: dict) -> dict:
         raw = row[name]
         if unit == "%" and "," in raw:
             raise ValueError("use a decimal-point locale")
+        if unit != "%" and not re.fullmatch(
+            r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3})",
+            raw,
+        ):
+            raise ValueError("malformed integer counter")
         value = raw.replace(",", "")
         val = float(value) if unit == "%" else int(value)
         if not math.isfinite(val) or val < 0:
