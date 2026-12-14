@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 
 from .contracts import TYPES, Workload, eager
+from .diagnostics import complete
 from .evidence import code_id, digest, fingerprint, load, write
 from .space import Config
 from .timing import robust_win
@@ -90,7 +91,7 @@ class Dispatcher:
             return None
         trial = d["trials"][name]
         if trial["status"] != "verified" or (
-            self.strict and trial["diagnostics"]["status"] != "pass"
+            self.strict and not complete(trial["diagnostics"])
         ):
             return None
         if not robust_win(d["timings"]["eager"], d["timings"][name]):

@@ -134,7 +134,9 @@ def tune(
             entry["normal"] = verify(w, obj.run, p.seed, **mem)
             gate = "sanitizer"
             entry["diagnostics"] = (
-                diagnose(w, c, source) if p.strict else {"status": "not_requested"}
+                diagnose(w, c, source, seed=p.seed, **mem)
+                if p.strict
+                else {"status": "not_requested"}
             )
             if p.strict and entry["diagnostics"]["status"] != "pass":
                 raise ValueError("sanitizer unavailable or failed")
