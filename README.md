@@ -27,6 +27,11 @@ The fixed search also won against eager at both batch sizes. The shorter live ru
 | [Nsight Compute](results/audit/counters.json) | One pinned four-warp native replay matched the WSL output twice. Achieved occupancy was 95.56%. The counter run measured 33,560,320 DRAM read bytes and 1,837,568 write bytes. |
 | [SM120 probes](results/audit/architecture.json) | FP16 and BF16 matrix products executed. Disassembly showed HMMA. Separate assembly controls tested target-specific instructions. |
 | [Constructed defects](results/mutations.json) | A single random comparison caught one of four. The full judge caught all four. |
+| [Strict qualification](results/audit/qualification/README.md) | 14/14 jobs verified, 56 clean tool results and 47 device activities. No promotions on these small cases. |
+| [Current evaluation](results/audit/evaluation/README.md) | 27/27 jobs completed with 83 verified trials, 13 pruned and two built-in promotions under the ordinary policy. |
+| [Installed wheel](results/audit/installed/operator/record.json) and [graph](results/audit/installed/graph/graph.json) | Separate one-candidate live check. Four warps won both operator comparisons. The projection measured 281.81 µs versus 350.57 µs eager and 306.68 µs Inductor. Only the eager comparison qualified. |
+| [Mixed RMSNorm inputs](results/audit/route-study.json) | Five calls including a new shape took 396.59 µs routed, 180.40 µs fixed and 134.21 µs eager on the host clock. Eager was fastest. |
+| [Test log](results/audit/tests.txt) | 137 tests passed. Reruns with only the 25 GPU tests and only the 112 CPU tests also passed. |
 | [Original study](results/study/README.md) | 27 jobs, 83 verified trials, 13 pruned. These historical runs used observable checks and the earlier host clock. |
 
 The [initial graph](results/before/graph.json) took 2,323 µs routed versus 340 µs eager because every lookup touched the mounted filesystem. Caching resolved decisions removed most of that cost. The follow-up also caches missing routes. The [before](results/audit/misses-before.json) and [after](results/audit/misses-after.json) measurements cover repeated missing lookups only. Call `refresh()` when retuning a live dispatcher.
@@ -243,9 +248,11 @@ python experiments/mutations.py
 export TORCHINDUCTOR_COMPILE_THREADS=1
 python experiments/run.py benchmarks/evaluation.json runs/reproduction --trusted-sources
 python experiments/report.py benchmarks/evaluation.json runs/reproduction
+python experiments/check_matrix.py benchmarks/evaluation.json runs/reproduction
+python experiments/route_study.py runs/reproduction runs/route-study.json
 ```
 
-The report writes a Markdown table with a link to every raw record. Compare it with the [published matrix](results/study/README.md). The CPU workflow runs `pytest -m 'not gpu'`. Passing it alone says nothing about device execution. To check packaging separately, build with `python -m pip wheel --no-deps . -w dist` and install the wheel into an environment containing the required GPU dependencies.
+The report writes a Markdown table with a link to every raw record. Compare it with the [current matrix](results/audit/evaluation/README.md). The routing study fits one configuration to four shapes and measures five shapes on fresh inputs, including a held-out case. The [runbook](docs/GPU_RUNBOOK.md) covers the separate strict qualification and wheel test. The CPU workflow runs `pytest -m 'not gpu'`. Passing it alone says nothing about device execution. To check packaging separately, build with `python -m pip wheel --no-deps . -w dist` and install the wheel into an environment containing the required GPU dependencies.
 
 ### Findings from the original study
 

@@ -13,11 +13,11 @@ The original document ends at the proposed directory tree in section 11. Paths b
 | 4.1.4 device | hardware.py, probe.cu, results/calibration.json | Measured |
 | 4.1.5–6 candidates and compilation | space.py, kernels.py, backend.py, native.py, add.cu, tests/test_gpu.py | Both backends exercised |
 | 4.1.7–9 numerical, boundary and observable safety | verification.py, gpu and mutation tests, results/mutations.json | Measured, finite scope |
-| 4.1.10 CUDA diagnostics | diagnostics.py, scripts/check_sanitizer.py, results/audit/sanitizer-controls.json, paired and long | All four tools measured, all four controls detected and incomplete targets rejected. |
-| 4.1.11–12 benchmark and search | timing.py, tuning.py, space.py, results/study | Measured |
+| 4.1.10 CUDA diagnostics | diagnostics.py, scripts/check_sanitizer.py, results/audit/sanitizer-controls.json, paired and long | All four controls detected, incomplete targets rejected and [14 strict jobs](../results/audit/qualification/README.md) verified. |
+| 4.1.11–12 benchmark and search | timing.py, tuning.py, space.py, [evaluation](../results/audit/evaluation/README.md) | 83 trials verified and 13 pruned in 27 jobs |
 | 4.1.13 hardware profiling | activity.py, profiling.py, scripts/systems.py and scripts/counters.py | Direct CUPTI and Nsight Systems captured real device activity. One scoped native hardware counter replay. |
-| 4.1.14–16 rank, exact dispatch, reuse | dispatch.py, evidence.py, test_dispatch, results/after and study/projection | Measured with separate process reuse |
-| 4.1.17 integration | integration.Project and graph, tests/test_graph.py | Three of four strict comparisons beat eager. No graph win against Inductor. |
+| 4.1.14–16 rank, exact dispatch, reuse | dispatch.py, evidence.py, test_dispatch, [installed graph](../results/audit/installed/graph/graph.json) and [mixed shapes](../results/audit/route-study.json) | Separate process reuse passed. Five-call routing lost to eager and fixed. |
+| 4.1.17 integration | integration.Project and graph, tests/test_graph.py | Three of four paired projections and the separate installed projection beat eager. No graph win against Inductor. |
 | 4.1.18 evidence | experiments/report.py, results/study, results/audit, tests/test_study.py and tests/test_audit.py | Raw samples, reports and compiler artifacts generated. Binaries local only. |
 | 4.2 submissions | external.py, examples/submitted_add.py, add.cu, results/study/submitted and cuda | Both trusted ABIs exercised. Common gates and configuration tests. Tool limits apply. |
 | 4.3 research questions | EXPERIMENTS and results | Eight questions addressed, including a matched live comparison. Broader production coverage remains open. |

@@ -99,6 +99,7 @@ python experiments/paired.py runs/pair300 --batch 300 --model "$LOCAL_MODEL" --o
 python experiments/paired.py runs/pair300 --batch 300 --check-only
 python experiments/run.py benchmarks/qualification.json runs/qualification --trusted-sources
 python experiments/report.py benchmarks/qualification.json runs/qualification
+python experiments/check_matrix.py benchmarks/qualification.json runs/qualification
 ```
 
 Inspect the [qualification plan](../benchmarks/qualification.json) and two bundled implementations before enabling them. The plan runs one configuration per operation, a native CUDA add and two submitted implementations. The scripts execute trusted sources with your privileges.
@@ -144,3 +145,30 @@ Both complete outputs must match the original WSL bytes. Nsight skips the first 
 * A verified implementation can lose on speed, variation or paired consistency. Examine event and host samples separately.
 * A strict hit requires matching shape, layout, alignment, hardware, software, package hash, image hashes and tool evidence. First use reconstructs the specialization with scratch data. Retune locally after changing versions.
 * If memory pressure requires a smaller workload, record the new scope. Keep the headroom and all verification cases intact.
+
+## Check the installed wheel
+
+Use the existing Linux GPU dependencies with the profile extra installed. Check `LOCAL_MODEL` and the Windows loopback bridge first as described above. The following test installs into a fresh directory and runs outside the checkout. Set the Triton cache for this installation before tuning. Use the same environment and cache for graph testing and replay export.
+
+```bash
+repo="$PWD"
+work=$(mktemp -d)
+python -m pip wheel --no-deps . -w "$work/wheels"
+python -m pip install --no-deps --target "$work/pkg" "$work"/wheels/*.whl
+export PYTHONPATH="$work/pkg"
+export TRITON_CACHE_DIR="$work/triton"
+cd "$work"
+cli="$work/pkg/bin/kvbench"
+"$cli" doctor
+common=(residual_rms --m 2048 --n 2048 --strict --profile --inductor
+        --batch 300 --repeats 31 --cache "$work/cache")
+"$cli" tune "${common[@]}" --method llm --budget 1 --model "$LOCAL_MODEL" \
+    --ollama-host windows --seconds 900 --out "$work/operator"
+"$cli" graph "${common[@]}" --seconds 600 --out "$work/graph"
+python "$repo/scripts/export_replay.py" "$work/operator" "$repo/runs/wheel-replay"
+cd "$repo"
+```
+
+Export defaults to the selected candidate. On eager fallback, inspect the trial and supply a verified candidate explicitly if the goal is to test replay. Follow the Windows replay instructions above with the new folder and printed digest. Set up another shell before switching back to an editable install.
+
+On the audited machine a shared cache served a binary containing the checkout's debug path during wheel export. The exporter rejected it. If that happens, try a new empty `TRITON_CACHE_DIR` with the original installation path, toolchain and package. If the image still differs, rerun qualification using the intended environment. Never edit a digest to force a match.

@@ -55,3 +55,36 @@ pytest -q tests/test_audit.py tests/test_native_replay.py
 ```
 
 These checks validate published records. A fresh GPU execution requires the [runbook](GPU_RUNBOOK.md). Paired measurements use package source digest `13049da9…` from revision `d48399b`. The subsequent cache and layout fixes changed the source digest, so new dispatchers deliberately reject earlier caches. Private launch manifests, binaries, model weights, raw system traces and writable caches remain local.
+
+## Release verification after the dispatch fixes
+
+The [package revision](https://github.com/prathamsingh404/kernel-verdict/commit/83adcfd) used for the release checks has source digest `338a3302f52c16bab43c8e657c530c37ea9675356a4a904e9f59abb6f532a6ab`. These checks are separate from the two matched search experiments above.
+
+| Scope | Observation | Decision |
+|---|---|---|
+| [Strict qualification](../results/audit/qualification/README.md) | 14/14 jobs, 56 clean tool results and 47 CUPTI kernel activities. Eleven operations, a native add and two trusted submissions. | All 14 candidates verified. No built-in promotion. |
+| [Evaluation plan](../results/audit/evaluation/README.md) | 27/27 jobs, 83 verified trials and 13 pruned configurations under the ordinary policy. | Two promotions, RMSNorm at 4096×1024 and residual RMSNorm at 2048×2048. The 83 trials did not run the four diagnostic tools. |
+| [Evaluation graph](../results/audit/evaluation/projection/graph.json) | A two-warp operator measured 109.18 µs versus eager at 185.05 µs. The graph measured 272.25 µs routed versus 322.43 µs eager and 286.94 µs Inductor. | Neither graph comparison qualified. |
+| [Five-shape routing](EXPERIMENTS.md#fresh-input-comparison-of-routing-and-a-fixed-kernel) | Synchronized wall medians of 396.59 µs routed, 180.40 µs fixed and 134.21 µs eager. New inputs and one held-out shape. | Correct reuse and fallback. Routing was the slowest option on this mix. |
+
+The strict FP16 LayerNorm constant case returned a residual of 5.96e-8 with a zero reference. Read the [absolute error rule](NUMERICAL_CONTRACTS.md#finite-precision-and-layout-examples) before interpreting the recorded relative score. The small strict matrix and broader evaluation overlap and should not be added together as unique workloads.
+
+### Installed wheel on the same GPU
+
+Built version 0.1.0, installed the wheel into a separate target and ran its entry point from outside the repository using the existing GPU dependencies. The local wheel's SHA256 was `5619432d75007b7dedad327d7b4457b2b9a694f2ed56ac44b6225bf9d031e2ca`. The model ranked one candidate under a one-trial budget. This exercises the installation end to end and cannot answer whether the model is a better search strategy.
+
+* The [operator worker](../results/audit/installed/operator/record.json) spent 177.99 s including 16.72 s for model discovery, ranking and release. The model selected four warps and unloaded. The kernel used 39 registers per thread, 16 shared bytes and no spills. All four diagnostics passed, including two separate initcheck targets. Maximum absolute error across ordinary cases was 8.33e-7 or less. CUDA-event medians over 31 rounds of 300 calls were **106.51 µs** for the candidate, **183.06 µs** eager and **131.41 µs** Inductor. The operator cleared both comparisons.
+* The [fresh graph worker](../results/audit/installed/graph/graph.json) reused the strict decision on seed 142. Routed, eager and Inductor measured **281.81, 350.57 and 306.68 µs** respectively. The route cleared eager at **1.24×** and missed the Inductor gate. Its relative L2 error was 2.81e-7. CUPTI captured two routed kernels and three eager kernels.
+* The first export stopped with `compiled binary changed`. The shared compiler cache returned the source-checkout image. The installed image contained a different source path in debug information. Both `cuobjdump -sass` outputs had SHA256 `719340308692b7ef0e948e8a4f3158abf6b061ed73d2bca7d96878d07643ef00`. A fresh, isolated Triton cache rebuilt the exact installed image, digest `84bb357e…`. [Two Windows launches](../results/audit/installed/replay.json) each matched all output bytes on the same physical GPU. The original Nsight Compute counter values remain specific to the earlier `c6235941…` image. No counter permissions were broadened.
+
+### Recompute release decisions without rerunning CUDA
+
+```bash
+python experiments/check_matrix.py benchmarks/qualification.json results/audit/qualification
+python experiments/check_matrix.py benchmarks/evaluation.json results/audit/evaluation
+pytest -q tests/test_audit.py
+```
+
+The matrix checker compares workload, policy, source scope for strict submissions, case coverage, tool target markers, timing summaries, paired order and selection against saved evidence. The tests check the fixed choice, held-out fallback, installed model request, operator decision, graph reuse, replay hashes and figure. These are consistency checks on trusted records. For fresh measurements follow the [GPU runbook](GPU_RUNBOOK.md).
+
+[Local test output](../results/audit/tests.txt) shows 137 passing tests. Separate selection runs passed all 25 GPU tests and all 112 CPU tests. The full run already includes both groups. Lint and formatting passed. The GitHub workflow runs CPU checks only.
