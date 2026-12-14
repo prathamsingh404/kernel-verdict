@@ -7,6 +7,16 @@ from collections.abc import Callable
 
 import torch
 
+HOST_CLOCK = (
+    "CLOCK_MONOTONIC_RAW" if hasattr(time, "CLOCK_MONOTONIC_RAW") else "perf_counter_ns"
+)
+
+
+def host_ns():
+    if HOST_CLOCK == "CLOCK_MONOTONIC_RAW":
+        return time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
+    return time.perf_counter_ns()
+
 
 def summary(values: list[float]) -> dict:
     if len(values) < 3 or min(values) <= 0:
@@ -53,16 +63,17 @@ def benchmark(
         for name in names:
             f = fns[name]
             torch.cuda.synchronize()
-            t = time.perf_counter_ns()
+            t = host_ns()
             start.record()
             for _ in range(batch):
                 f(*xs)
             end.record()
             end.synchronize()
-            elapsed = time.perf_counter_ns() - t
+            elapsed = host_ns() - t
             samples[name]["event_us"].append(start.elapsed_time(end) * 1000 / batch)
             samples[name]["wall_us"].append(elapsed / 1000 / batch)
     return {
+        "host_clock": HOST_CLOCK,
         "batch": batch,
         "order": order,
         "timings": {
