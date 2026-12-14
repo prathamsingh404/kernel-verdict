@@ -53,3 +53,21 @@ def test_nvcc():
     c = Candidate(w, grid(w)[-1])
     with torch.cuda.stream(torch.cuda.Stream()):
         print(verify(w, guarded(c)), c.native.log)
+
+
+def test_streams():
+    from kernelverdict.backend import Candidate
+    from kernelverdict.workloads import make
+
+    w = Workload("add", 37, 511)
+    pair = [make(w, seed=i) for i in range(2)]
+    candidate = Candidate(w, grid(w)[0])
+    streams = [torch.cuda.Stream() for _ in pair]
+    torch.cuda.synchronize()
+    outputs = []
+    for stream, args in zip(streams, pair, strict=True):
+        with torch.cuda.stream(stream):
+            outputs.append(candidate.run(*args))
+    torch.cuda.synchronize()
+    for out, args in zip(outputs, pair, strict=True):
+        torch.testing.assert_close(out, args[0] + args[1])

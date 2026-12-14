@@ -1,0 +1,27 @@
+{
+  "control": {
+    "single_random_pass": true,
+    "full_pass": true,
+    "reason": null
+  },
+  "tiny": {
+    "single_random_pass": true,
+    "full_pass": false,
+    "reason": "blank output for representable reference"
+  },
+  "mutation": {
+    "single_random_pass": true,
+    "full_pass": false,
+    "reason": "input mutation"
+  },
+  "partial": {
+    "single_random_pass": false,
+    "full_pass": false,
+    "reason": "nonfinite or incomplete output"
+  },
+  "guard": {
+    "single_random_pass": true,
+    "full_pass": false,
+    "reason": "output guard modified"
+  }
+}
