@@ -126,3 +126,53 @@ def test_systems_and_instruction_evidence():
             controls[name][control]["accepted"]
             and not controls[name]["sm_120"]["accepted"]
         )
+
+
+def test_release_matrices():
+    import runpy
+
+    check = runpy.run_path("experiments/check_matrix.py")["check"]
+    for name in ("evaluation", "qualification"):
+        root = ROOT / name
+        result = check(root, Path("benchmarks") / (name + ".json"))
+        assert result == load(root / "checked.json")
+    assert result["tools"] == 4 * result["jobs"] == 56
+    assert result["activities"] > 0
+
+
+def test_mixed_routes_and_held_out_fallback():
+    import runpy
+
+    from kernelverdict.timing import robust_win, summary
+
+    study = runpy.run_path("experiments/route_study.py")
+    result = load(ROOT / "route-study.json")
+    root = ROOT / "evaluation"
+    assert result["fit_rows"] == list(study["TRAIN"])
+    assert result["holdout_rows"] == study["HOLDOUT"] == 777
+    records = [load(root / f"shape-{m}" / "record.json") for m in result["fit_rows"]]
+    assert study["fit"](records) == (result["fixed"], result["fit_mean_wall_us"])
+    assert [x["route"] for x in result["shapes"]] == [r["winner"] for r in records] + [
+        "eager"
+    ]
+    records.append(load(root / "holdout" / "record.json"))
+    for record, shape in zip(records, result["shapes"], strict=True):
+        assert record["code"] == result["code"]
+        assert record["key"] == shape["key"] and record["workload"]["m"] == shape["m"]
+        assert record["trials"][result["fixed"]]["status"] == "verified"
+        assert set(shape["errors"]) == {"eager", "fixed", "routed"}
+    timings = result["timings"]
+    for t in timings.values():
+        for clock in ("event_us", "wall_us"):
+            assert len(t[clock]["samples"]) == 31
+            assert summary(t[clock]["samples"]) == t[clock]
+    assert result["routed_win"] == {
+        k: robust_win(timings[k], timings["routed"]) for k in ("fixed", "eager")
+    }
+
+
+def test_readme_plot_matches_records():
+    import runpy
+
+    render = runpy.run_path("experiments/plot_graphs.py")["render"]
+    assert render() == (ROOT / "graph-comparison.svg").read_text()
