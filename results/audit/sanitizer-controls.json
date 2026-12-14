@@ -1,0 +1,58 @@
+{
+  "version": "Version 2025.1.0.0 (build 35583870) (public-release)",
+  "tools": {
+    "memcheck": {
+      "clean": "pass",
+      "clean_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "pass": true,
+      "fault_returncode": 42,
+      "expected": "Invalid __global__ read",
+      "fault_summary": [
+        "========= ERROR SUMMARY: 2 errors"
+      ],
+      "detected": true
+    },
+    "initcheck": {
+      "clean": "pass",
+      "clean_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "pass": true,
+      "fault_returncode": 42,
+      "expected": "Uninitialized __global__ memory read",
+      "fault_summary": [
+        "========= ERROR SUMMARY: 32 errors"
+      ],
+      "detected": true
+    },
+    "racecheck": {
+      "clean": "pass",
+      "clean_summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ],
+      "pass": true,
+      "fault_returncode": 42,
+      "expected": "Race reported",
+      "fault_summary": [
+        "========= RACECHECK SUMMARY: 1 hazard displayed (0 errors, 1 warning)"
+      ],
+      "detected": true
+    },
+    "synccheck": {
+      "clean": "pass",
+      "clean_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "pass": true,
+      "fault_returncode": 42,
+      "expected": "Barrier error detected",
+      "fault_summary": [
+        "========= ERROR SUMMARY: 17 errors"
+      ],
+      "detected": true
+    }
+  },
+  "pass": true
+}
