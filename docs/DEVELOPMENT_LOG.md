@@ -13,3 +13,6 @@ Inspected rules, spec, roadmap and diff for hardware.py, contracts.py, workloads
 
 ## Review 3 · verification and timing
 Rechecked documents, verification.py, timing.py, tests, guards, stream synchronization and raw samples. pytest -q gave 28 passes. CUDA eager softmax 43×129 extreme maximum absolute error 1.71e-7. Identical add control 256×1024, five rounds of 50 calls, medians 19.43 vs 40.27 µs. Reversed adjacent permutations, added strict paired and dispersion gates. Eleven rounds of 100 still gave 20.34 vs 33.36 µs, MAD 7.08 and 10.23. Both would be ineligible. Keep allocations in both paths and distrust isolated medians. Next exercise generated configurations.
+
+## Review 4 · native kernels
+Re-read rules, plan and scoped spec, reviewed tile loops, masks, zero padding after centering, current stream propagation and ptxas diagnostics. pytest -q passed 43. Generated FP32 stride-two programs at 13×129 (RoPE 130), absolute peaks through 2.07e-5 for SwiGLU. Transposed 35×41 by 41×37 produced maxima 0.000298, 0.498 and 3.802 under extreme inputs in FP32, FP16 and BF16, within relative bounds. PTX showed mma.sync for both 16-bit types. CUDA offset add on a side stream used 12 registers, zero spills, worst absolute error 1.91e-6. No speed conclusions yet. Next capture compiler and profiler evidence and reject diagnostic failures.

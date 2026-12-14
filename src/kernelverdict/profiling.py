@@ -1,0 +1,59 @@
+"""Compiler resources and a lower-bound traffic model, outside benchmark loops."""
+
+from pathlib import Path
+
+import torch
+
+from .contracts import TYPES, Workload
+from .hardware import discover
+
+
+def logical_bytes(w: Workload) -> int:
+    return (sum(a * b for a, b in w.inputs) + w.output[0] * w.output[1]) * TYPES[
+        w.dtype
+    ].itemsize
+
+
+def resources(candidate, folder: Path) -> dict:
+    k = candidate.kernel
+    if k is None:
+        return {"compiler": getattr(candidate.native, "log", None)}
+    folder.mkdir(parents=True, exist_ok=True)
+    ptx = k.asm["ptx"]
+    (folder / "code.ptx").write_text(ptx)
+    (folder / "code.cubin").write_bytes(k.asm["cubin"])
+    hw = discover()
+    threads = candidate.config.warps * hw["warp"]
+    smem = k.metadata.shared
+    blocks = min(
+        hw["regs"] // max(1, threads * k.n_regs),
+        hw["sm_threads"] // threads,
+        hw["sm_shared"] // max(1, smem),
+    )
+    return {
+        "registers": k.n_regs,
+        "spills": k.n_spills,
+        "shared": smem,
+        "occupancy_upper": blocks * threads / hw["sm_threads"],
+        "mma_sync": "mma.sync" in ptx,
+        "vector_memory": ".v4." in ptx or ".v2." in ptx,
+    }
+
+
+def trace(fn, xs, path: Path):
+    with torch.profiler.profile(
+        activities=[
+            torch.profiler.ProfilerActivity.CPU,
+            torch.profiler.ProfilerActivity.CUDA,
+        ],
+        record_shapes=True,
+        profile_memory=True,
+    ) as prof:
+        fn(*xs)
+        torch.cuda.synchronize()
+    prof.export_chrome_trace(str(path))
+    return [
+        event.name
+        for event in prof.events()
+        if event.device_type == torch.autograd.DeviceType.CUDA
+    ]
