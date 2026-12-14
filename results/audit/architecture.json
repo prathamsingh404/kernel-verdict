@@ -1,0 +1,346 @@
+{
+  "device": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "bf16": true,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "shared": 101376,
+    "sm_shared": 102400,
+    "threads": 1024,
+    "blocks_per_sm": 24,
+    "cluster_launch": 1,
+    "tensor_map_access": 1
+  },
+  "compile_only": {
+    "mma_fp16": {
+      "sm_80": {
+        "accepted": true,
+        "diagnostic": ""
+      },
+      "sm_120": {
+        "accepted": true,
+        "diagnostic": ""
+      },
+      "sm_120a": {
+        "accepted": true,
+        "diagnostic": ""
+      }
+    },
+    "tensor_map_2d": {
+      "sm_90": {
+        "accepted": true,
+        "diagnostic": ""
+      },
+      "sm_120": {
+        "accepted": true,
+        "diagnostic": ""
+      },
+      "sm_120a": {
+        "accepted": true,
+        "diagnostic": ""
+      }
+    },
+    "wgmma_fp16": {
+      "sm_90a": {
+        "accepted": true,
+        "diagnostic": "ptxas info    : (C7519) warpgroup.arrive is injected in around line 12 by compiler to allow use of registers in GMMA in function 'syntax_only'\nptxas info    : (C7519) warpgroup.arrive is injected in around line 13 by compiler to allow use of registers in GMMA in function 'syntax_only'\nptxas info    : (C7517) warpgroup.wait is injected in around line 12 by compiler to allow use of registers defined by GMMA in function 'syntax_only'\nptxas info    : (C7515) Potential Performance Loss: wgmma.mma_async instructions are serialized due to non wgmma instructions defining accumulator registers of a wgmma between start and end of the pipeline stage in the function 'syntax_only'"
+      },
+      "sm_120": {
+        "accepted": false,
+        "diagnostic": "ptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' not supported on .target 'sm_120'\nptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' not supported on .target 'sm_120'\nptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' cannot be compiled for architecture 'sm_120'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' not supported on .target 'sm_120'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' not supported on .target 'sm_120'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' cannot be compiled for architecture 'sm_120'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' not supported on .target 'sm_120'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' not supported on .target 'sm_120'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' cannot be compiled for architecture 'sm_120'\nptxas fatal   : Ptx assembly aborted due to errors"
+      },
+      "sm_120a": {
+        "accepted": false,
+        "diagnostic": "ptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 10; error   : Instruction 'wgmma.fence' cannot be compiled for architecture 'sm_120a'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 11; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 13; error   : Instruction 'wgmma.commit_group' cannot be compiled for architecture 'sm_120a'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 14; error   : Instruction 'wgmma.wait_group' cannot be compiled for architecture 'sm_120a'\nptxas fatal   : Ptx assembly aborted due to errors"
+      }
+    },
+    "tcgen05_tmem_alloc": {
+      "sm_100a": {
+        "accepted": true,
+        "diagnostic": ""
+      },
+      "sm_120": {
+        "accepted": false,
+        "diagnostic": "ptxas syntax.ptx, line 7; error   : Instruction 'tcgen05.alloc' not supported on .target 'sm_120'\nptxas syntax.ptx, line 7; error   : Feature '.cta_group::1' not supported on .target 'sm_120'\nptxas fatal   : Ptx assembly aborted due to errors"
+      },
+      "sm_120a": {
+        "accepted": false,
+        "diagnostic": "ptxas syntax.ptx, line 7; error   : Instruction 'tcgen05.alloc' not supported on .target 'sm_120a'\nptxas syntax.ptx, line 7; error   : Feature '.cta_group::1' not supported on .target 'sm_120a'\nptxas fatal   : Ptx assembly aborted due to errors"
+      }
+    }
+  },
+  "observed": {
+    "key": "d7c701d0907d3e7c4d66076768d94abb5197d88f4ab5f6a6c9de954292e5a7c7",
+    "code": "13049da915e297d625352939ae4ae90e189477ebfa9cb6b915ea24dbbeddb641",
+    "workload": {
+      "op": "residual_rms",
+      "m": 2048,
+      "n": 2048,
+      "dtype": "fp32",
+      "layout": "dense",
+      "k": 0
+    },
+    "images": {
+      "triton-2048-4-1": {
+        "sha256": "c623594132d92fb7e24073bb6baf7ac605dddde5e620629550ee3bd701671f8b",
+        "static_opcodes": {
+          "BAR.SYNC.DEFER_BLOCKING": 2,
+          "BRA": 1,
+          "EXIT": 1,
+          "FADD": 23,
+          "FFMA": 16,
+          "FMUL": 17,
+          "HFMA2": 1,
+          "IADD.64": 1,
+          "IADD3": 3,
+          "IMAD": 1,
+          "IMAD.HI.U32": 1,
+          "IMAD.WIDE": 8,
+          "ISETP.GE.U32.AND": 1,
+          "ISETP.NE.U32.AND": 1,
+          "LDC": 2,
+          "LDC.64": 2,
+          "LDCU.64": 2,
+          "LDG.E.128": 8,
+          "LDS": 2,
+          "LOP3.LUT": 3,
+          "MUFU.RSQ": 1,
+          "NOP": 13,
+          "S2R": 1,
+          "S2UR": 2,
+          "SHF.L.U32": 2,
+          "SHF.R.U32.HI": 1,
+          "SHFL.BFLY": 7,
+          "STG.E.128": 4,
+          "STS": 2,
+          "UIADD3.64": 1,
+          "UIMAD.WIDE": 1,
+          "ULEA": 1,
+          "UMOV": 2,
+          "USHF.L.U32": 2
+        }
+      },
+      "triton-2048-2-1": {
+        "sha256": "1db9bf2d3f9906b7f8219debbc69adcd604eeb5c2f5b94fa746426c2506bf3ea",
+        "static_opcodes": {
+          "BAR.SYNC.DEFER_BLOCKING": 2,
+          "BRA": 1,
+          "EXIT": 1,
+          "FADD": 38,
+          "FFMA": 32,
+          "FMUL": 33,
+          "HFMA2": 1,
+          "IADD.64": 1,
+          "IADD3": 7,
+          "IMAD": 1,
+          "IMAD.HI.U32": 1,
+          "IMAD.WIDE": 16,
+          "ISETP.GE.U32.AND": 1,
+          "ISETP.NE.U32.AND": 1,
+          "LDC": 2,
+          "LDC.64": 2,
+          "LDCU.64": 2,
+          "LDG.E.128": 16,
+          "LDS": 2,
+          "LOP3.LUT": 4,
+          "MUFU.RSQ": 1,
+          "NOP": 12,
+          "S2R": 2,
+          "S2UR": 2,
+          "SHF.L.U32": 3,
+          "SHF.R.U32.HI": 1,
+          "SHFL.BFLY": 6,
+          "STG.E.128": 8,
+          "STS": 2,
+          "UIADD3.64": 1,
+          "UIMAD.WIDE": 1,
+          "ULEA": 1,
+          "UMOV": 2,
+          "USHF.L.U32": 2
+        }
+      }
+    },
+    "fp16": {
+      "m": 35,
+      "n": 37,
+      "k": 41,
+      "layout": "transpose",
+      "errors": {
+        "normal": {
+          "abs": 0.007784247398376465,
+          "relative_l2": 0.0002056497843901772
+        },
+        "second": {
+          "abs": 0.007509320974349976,
+          "relative_l2": 0.00020649849412729434
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 2.9798169265404795e-08,
+          "relative_l2": 0.25459259174997934
+        },
+        "extreme": {
+          "abs": 0.49819183349609375,
+          "relative_l2": 0.00020559634496420965
+        },
+        "constant": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "sha256": "5668af92c5ec75e309bf4179dd3bd105291dca91fc31d662c6337e54260ac47c",
+      "static_opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 4,
+        "BRA": 3,
+        "CS2R": 6,
+        "EXIT": 2,
+        "F2FP.F16.F32.PACK_AB": 4,
+        "HMMA.16816.F32": 4,
+        "IADD.64": 42,
+        "IADD3": 11,
+        "IMAD": 25,
+        "IMAD.HI": 25,
+        "IMAD.SHL.U32": 33,
+        "IMAD.WIDE.U32": 16,
+        "ISETP.GE.AND": 2,
+        "ISETP.GE.S64.AND": 1,
+        "ISETP.LT.AND": 16,
+        "ISETP.LT.S64.AND": 8,
+        "ISETP.NE.U32.AND": 1,
+        "LDC": 1,
+        "LDCU": 5,
+        "LDCU.128": 1,
+        "LDCU.64": 3,
+        "LDG.E.U16": 16,
+        "LDS": 4,
+        "LDSM.16.M88.4": 2,
+        "LDSM.16.MT88.4": 2,
+        "LEA.HI": 2,
+        "LOP3.LUT": 54,
+        "MOV": 23,
+        "NOP": 17,
+        "PLOP3.LUT": 2,
+        "PRMT": 20,
+        "S2R": 1,
+        "S2UR": 4,
+        "SEL": 1,
+        "SGXT": 5,
+        "SGXT.U32": 4,
+        "SHF.R.S32.HI": 5,
+        "SHF.R.U32.HI": 4,
+        "STG.E.U16": 8,
+        "STS": 4,
+        "STS.U16": 16,
+        "UIADD3": 1,
+        "UIADD3.64": 1,
+        "UISETP.GT.AND": 1,
+        "UISETP.NE.U64.AND": 1,
+        "ULEA": 3,
+        "ULOP3.LUT": 1,
+        "UMOV": 6,
+        "UMOV.64": 1,
+        "USHF.L.U32": 2
+      }
+    },
+    "bf16": {
+      "m": 35,
+      "n": 37,
+      "k": 41,
+      "layout": "transpose",
+      "errors": {
+        "normal": {
+          "abs": 0.059398651123046875,
+          "relative_l2": 0.0016257061162742639
+        },
+        "second": {
+          "abs": 0.061473846435546875,
+          "relative_l2": 0.001653803902649481
+        },
+        "zero": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tiny": {
+          "abs": 4.57585080937406e-10,
+          "relative_l2": 0.0016712738974100445
+        },
+        "extreme": {
+          "abs": 3.801513671875,
+          "relative_l2": 0.001661477374857213
+        },
+        "constant": {
+          "abs": 0.0625,
+          "relative_l2": 0.0027100271002710023
+        },
+        "alternating": {
+          "abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "sha256": "331c0cab416c78a6cd4190b93119802d6a7446d86ca4cf7955e5924bc12fa873",
+      "static_opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 4,
+        "BRA": 3,
+        "CS2R": 6,
+        "EXIT": 2,
+        "F2FP.BF16.F32.PACK_AB": 4,
+        "HMMA.16816.F32.BF16": 4,
+        "IADD.64": 42,
+        "IADD3": 11,
+        "IMAD": 25,
+        "IMAD.HI": 25,
+        "IMAD.SHL.U32": 33,
+        "IMAD.WIDE.U32": 16,
+        "ISETP.GE.AND": 2,
+        "ISETP.GE.S64.AND": 1,
+        "ISETP.LT.AND": 16,
+        "ISETP.LT.S64.AND": 8,
+        "ISETP.NE.U32.AND": 1,
+        "LDC": 1,
+        "LDCU": 5,
+        "LDCU.128": 1,
+        "LDCU.64": 3,
+        "LDG.E.U16": 16,
+        "LDS": 4,
+        "LDSM.16.M88.4": 2,
+        "LDSM.16.MT88.4": 2,
+        "LEA.HI": 2,
+        "LOP3.LUT": 54,
+        "MOV": 23,
+        "NOP": 17,
+        "PLOP3.LUT": 2,
+        "PRMT": 20,
+        "S2R": 1,
+        "S2UR": 4,
+        "SEL": 1,
+        "SGXT": 5,
+        "SGXT.U32": 4,
+        "SHF.R.S32.HI": 5,
+        "SHF.R.U32.HI": 4,
+        "STG.E.U16": 8,
+        "STS": 4,
+        "STS.U16": 16,
+        "UIADD3": 1,
+        "UIADD3.64": 1,
+        "UISETP.GT.AND": 1,
+        "UISETP.NE.U64.AND": 1,
+        "ULEA": 3,
+        "ULOP3.LUT": 1,
+        "UMOV": 6,
+        "UMOV.64": 1,
+        "USHF.L.U32": 2
+      }
+    }
+  },
+  "nvdisasm": "Build cuda_13.5.r13.5/compiler.39125733_0",
+  "ptxas": "Build cuda_12.8.r12.8/compiler.35583870_0"
+}

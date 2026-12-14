@@ -1,0 +1,128 @@
+{
+  "key": "d7c701d0907d3e7c4d66076768d94abb5197d88f4ab5f6a6c9de954292e5a7c7",
+  "code": "13049da915e297d625352939ae4ae90e189477ebfa9cb6b915ea24dbbeddb641",
+  "workload": {
+    "op": "residual_rms",
+    "m": 2048,
+    "n": 2048,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "seed": 142,
+  "projection_width": 128,
+  "strict": true,
+  "route": "triton-2048-4-1",
+  "relative_l2": {
+    "eager": 2.810614772178236e-07,
+    "routed": 2.8113918970275207e-07
+  },
+  "nsys": "NVIDIA Nsight Systems version 2026.5.2.448-265239295993v0",
+  "ranges": {
+    "kv.eager": {
+      "range_ns": 1997178,
+      "kernels": [
+        {
+          "name": "vectorized_elementwise_kernel",
+          "start_ns": 801976,
+          "duration_ns": 138269,
+          "grid": [
+            4096,
+            1,
+            1
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "registers_per_thread": 40,
+          "shared_memory_executed": 32768,
+          "static_shared_bytes": 0,
+          "dynamic_shared_bytes": 0
+        },
+        {
+          "name": "vectorized_layer_norm_kernel",
+          "start_ns": 1215710,
+          "duration_ns": 45255,
+          "grid": [
+            2048,
+            1,
+            1
+          ],
+          "block": [
+            32,
+            4,
+            1
+          ],
+          "registers_per_thread": 40,
+          "shared_memory_executed": 32768,
+          "static_shared_bytes": 0,
+          "dynamic_shared_bytes": 24
+        },
+        {
+          "name": "Kernel2",
+          "start_ns": 1746254,
+          "duration_ns": 193960,
+          "grid": [
+            8,
+            1,
+            10
+          ],
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "registers_per_thread": 210,
+          "shared_memory_executed": 65536,
+          "static_shared_bytes": 0,
+          "dynamic_shared_bytes": 49152
+        }
+      ]
+    },
+    "kv.routed": {
+      "range_ns": 2511065,
+      "kernels": [
+        {
+          "name": "reduce_row",
+          "start_ns": 871592,
+          "duration_ns": 148087,
+          "grid": [
+            2048,
+            1,
+            1
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "registers_per_thread": 39,
+          "shared_memory_executed": 32768,
+          "static_shared_bytes": 0,
+          "dynamic_shared_bytes": 16
+        },
+        {
+          "name": "Kernel2",
+          "start_ns": 2216046,
+          "duration_ns": 238760,
+          "grid": [
+            8,
+            1,
+            10
+          ],
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "registers_per_thread": 210,
+          "shared_memory_executed": 65536,
+          "static_shared_bytes": 0,
+          "dynamic_shared_bytes": 49152
+        }
+      ]
+    }
+  }
+}
