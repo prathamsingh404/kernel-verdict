@@ -1,0 +1,118 @@
+{
+  "llm": {
+    "batch": 300,
+    "route": "triton-2048-8-1",
+    "trials": [
+      "triton-2048-4-1",
+      "triton-2048-8-1"
+    ],
+    "best_candidate": "triton-2048-8-1",
+    "operator_worker_s": 281.432595581,
+    "proposal_s": 14.589969900000142,
+    "graph_improved": true,
+    "operator": {
+      "target": "triton-2048-8-1",
+      "robust_win": {
+        "eager": true,
+        "inductor": true
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 182.80565897623697,
+          "wall_us": 184.06835333333333
+        },
+        "inductor": {
+          "event_us": 138.52340698242188,
+          "wall_us": 139.50986666666665
+        },
+        "triton-2048-4-1": {
+          "event_us": 106.88426971435547,
+          "wall_us": 107.83863333333333
+        },
+        "triton-2048-8-1": {
+          "event_us": 106.6104507446289,
+          "wall_us": 107.56779
+        }
+      }
+    },
+    "graph": {
+      "target": "routed",
+      "robust_win": {
+        "eager": true,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 353.84747823079425,
+          "wall_us": 355.31496999999996
+        },
+        "routed": {
+          "event_us": 288.7965901692708,
+          "wall_us": 289.6841866666666
+        },
+        "inductor": {
+          "event_us": 317.0511881510417,
+          "wall_us": 318.5255133333333
+        }
+      }
+    }
+  },
+  "grid": {
+    "batch": 300,
+    "route": "triton-2048-2-1",
+    "trials": [
+      "triton-2048-4-1",
+      "triton-2048-2-1"
+    ],
+    "best_candidate": "triton-2048-2-1",
+    "operator_worker_s": 268.377645542,
+    "proposal_s": 0,
+    "graph_improved": true,
+    "operator": {
+      "target": "triton-2048-2-1",
+      "robust_win": {
+        "eager": true,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 217.064208984375,
+          "wall_us": 217.99745000000001
+        },
+        "inductor": {
+          "event_us": 150.7741928100586,
+          "wall_us": 152.0310333333333
+        },
+        "triton-2048-4-1": {
+          "event_us": 137.58837381998697,
+          "wall_us": 139.21788333333333
+        },
+        "triton-2048-2-1": {
+          "event_us": 136.37493133544922,
+          "wall_us": 137.61525
+        }
+      }
+    },
+    "graph": {
+      "target": "routed",
+      "robust_win": {
+        "eager": true,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 370.320307413737,
+          "wall_us": 371.09585000000004
+        },
+        "routed": {
+          "event_us": 303.8927968343099,
+          "wall_us": 305.34884999999997
+        },
+        "inductor": {
+          "event_us": 316.34302775065106,
+          "wall_us": 317.37676000000005
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,689 @@
+{
+  "shape": [
+    2048,
+    2048
+  ],
+  "op": "residual_rms",
+  "seed": 142,
+  "errors": {
+    "eager": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.810614772178236e-07
+    },
+    "routed": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.809750433318481e-07
+    },
+    "inductor": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.812677285866202e-07
+    }
+  },
+  "workload": {
+    "op": "residual_rms",
+    "m": 2048,
+    "n": 2048,
+    "dtype": "fp32",
+    "layout": "dense",
+    "k": 0
+  },
+  "code": "13049da915e297d625352939ae4ae90e189477ebfa9cb6b915ea24dbbeddb641",
+  "key": "d7c701d0907d3e7c4d66076768d94abb5197d88f4ab5f6a6c9de954292e5a7c7",
+  "hardware": {
+    "python": "3.12.3",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "tools": {
+      "nvcc": true,
+      "nvidia-smi": true,
+      "compute-sanitizer": true,
+      "ncu": true,
+      "nsys": true,
+      "cuobjdump": true,
+      "nvdisasm": true
+    },
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "cuda": true,
+    "triton": "3.5.1",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cc": 120,
+    "sm": 20,
+    "vram": 8518369280,
+    "shared": 101376,
+    "threads": 1024,
+    "warp": 32,
+    "regs": 65536,
+    "sm_threads": 1536,
+    "sm_shared": 102400,
+    "bf16": true,
+    "cudnn": 91002,
+    "driver": "621.40"
+  },
+  "before": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "58.90",
+    "clocks.sm": "2220 MHz",
+    "clocks.mem": "11001 MHz",
+    "power.draw": "17.84 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7041 MiB",
+    "utilization.gpu": "0 %",
+    "display_active": "Enabled",
+    "pstate": "P2",
+    "driver_version": "621.40"
+  },
+  "strict": true,
+  "profile": true,
+  "inductor": true,
+  "projection_width": 128,
+  "host_clock": "CLOCK_MONOTONIC_RAW",
+  "batch": 300,
+  "order": [
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 353.84747823079425,
+        "mad": 5.214182535807311,
+        "minimum": 320.34100850423175,
+        "maximum": 385.2351888020833,
+        "samples": [
+          377.30730692545575,
+          338.35744222005206,
+          320.73814392089844,
+          327.92577107747394,
+          322.70177205403644,
+          385.2351888020833,
+          359.06166076660156,
+          329.6894836425781,
+          355.6553649902344,
+          353.84747823079425,
+          349.5389811197917,
+          363.47625732421875,
+          356.1749267578125,
+          357.3956298828125,
+          320.34100850423175,
+          338.29844156901044,
+          332.9877217610677,
+          347.2001139322917,
+          339.9468739827474,
+          353.2281494140625,
+          353.2808430989583,
+          354.56993103027344,
+          356.1103057861328,
+          359.01514689127606,
+          362.2423553466797,
+          354.6579233805339,
+          353.9685312906901,
+          364.7890218098958,
+          352.34751383463544,
+          353.2487487792969,
+          355.88511149088544
+        ]
+      },
+      "wall_us": {
+        "median": 355.31496999999996,
+        "mad": 4.975026666666679,
+        "minimum": 321.47130333333337,
+        "maximum": 386.96075666666667,
+        "samples": [
+          378.45712,
+          339.84895,
+          321.6195466666667,
+          328.95944,
+          323.91100666666665,
+          386.96075666666667,
+          360.28999666666664,
+          330.7329633333333,
+          357.48390333333333,
+          355.4711633333333,
+          350.8168733333334,
+          363.77296,
+          358.93752666666666,
+          358.04909333333336,
+          321.47130333333337,
+          339.0646766666667,
+          334.06634333333335,
+          348.0448433333333,
+          340.9327133333333,
+          354.74871,
+          354.04342333333335,
+          355.31496999999996,
+          356.7885333333333,
+          359.98883,
+          362.8560733333333,
+          355.63196666666664,
+          355.5245966666667,
+          365.17582333333337,
+          353.02588,
+          354.65961,
+          356.89720666666665
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_",
+            "start_ns": 0,
+            "duration_ns": 121230,
+            "correlation_id": 1,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              4096,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "registers_per_thread": 40,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 0
+          },
+          {
+            "name": "_ZN2at6native53_GLOBAL__N__21739cd4_20_layer_norm_kernel_cu_9c5ada8a28vectorized_layer_norm_kernelIffLb1EEEviT0_PKT_S6_S6_PS3_S7_PS4_",
+            "start_ns": 6665191,
+            "duration_ns": 90587,
+            "correlation_id": 2,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              4,
+              1
+            ],
+            "registers_per_thread": 40,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 24
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 6810699,
+            "duration_ns": 227203,
+            "correlation_id": 3,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_",
+        "_ZN2at6native53_GLOBAL__N__21739cd4_20_layer_norm_kernel_cu_9c5ada8a28vectorized_layer_norm_kernelIffLb1EEEviT0_PKT_S6_S6_PS3_S7_PS4_",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    },
+    "routed": {
+      "event_us": {
+        "median": 288.7965901692708,
+        "mad": 13.029759724934934,
+        "minimum": 264.4432067871094,
+        "maximum": 372.261225382487,
+        "samples": [
+          306.66282653808594,
+          270.44342041015625,
+          301.82634989420575,
+          314.24298604329425,
+          308.6773427327474,
+          281.48447672526044,
+          295.3189341227214,
+          264.4432067871094,
+          292.3554229736328,
+          288.7965901692708,
+          292.05088297526044,
+          329.9072011311849,
+          294.82805887858075,
+          372.261225382487,
+          288.1393178304036,
+          274.99041239420575,
+          274.13983662923175,
+          274.67018127441406,
+          269.01471455891925,
+          316.83509826660156,
+          287.24329630533856,
+          289.61451212565106,
+          284.05982971191406,
+          285.3723653157552,
+          284.1485850016276,
+          284.22772725423175,
+          303.167241414388,
+          320.6610107421875,
+          307.8795623779297,
+          286.42133076985675,
+          284.9945576985677
+        ]
+      },
+      "wall_us": {
+        "median": 289.6841866666666,
+        "mad": 12.749030000000062,
+        "minimum": 265.53542,
+        "maximum": 373.4348033333334,
+        "samples": [
+          307.90604,
+          271.8650533333333,
+          302.4332166666667,
+          315.02298333333334,
+          309.6646733333333,
+          283.0331166666667,
+          296.69345666666663,
+          265.53542,
+          293.53433666666666,
+          289.6841866666666,
+          293.4557566666667,
+          330.9810266666667,
+          297.0176333333333,
+          373.4348033333334,
+          289.65199333333334,
+          276.51687333333336,
+          275.15789,
+          275.41774666666663,
+          269.90134,
+          317.6870766666667,
+          288.34901333333335,
+          291.04073,
+          284.97429,
+          286.2666466666667,
+          284.93298333333337,
+          284.9077,
+          304.9624933333334,
+          322.20935,
+          308.7712966666667,
+          287.4315633333333,
+          285.8887066666666
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "reduce_row",
+            "start_ns": 0,
+            "duration_ns": 137352,
+            "correlation_id": 4,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 26,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 32
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 1418232,
+            "duration_ns": 246523,
+            "correlation_id": 5,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "reduce_row",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    },
+    "inductor": {
+      "event_us": {
+        "median": 317.0511881510417,
+        "mad": 19.404474894205748,
+        "minimum": 279.6356201171875,
+        "maximum": 457.88904825846356,
+        "samples": [
+          352.4585723876953,
+          365.5725860595703,
+          385.8813985188802,
+          368.31263224283856,
+          426.43381754557294,
+          317.0511881510417,
+          279.6356201171875,
+          286.9932810465495,
+          404.016850789388,
+          348.4135437011719,
+          310.04150390625,
+          309.57611083984375,
+          345.1001485188802,
+          457.88904825846356,
+          301.4145151774089,
+          305.87989807128906,
+          297.64671325683594,
+          284.06870524088544,
+          289.0483093261719,
+          340.9715270996094,
+          307.8936513264974,
+          327.6185607910156,
+          315.3945668538411,
+          322.1266174316406,
+          320.8397928873698,
+          324.9783579508464,
+          305.3860219319661,
+          304.7560628255208,
+          339.1096496582031,
+          312.23711649576825,
+          307.93312072753906
+        ]
+      },
+      "wall_us": {
+        "median": 318.5255133333333,
+        "mad": 19.992740000000026,
+        "minimum": 280.78975,
+        "maximum": 458.62435,
+        "samples": [
+          353.18952333333334,
+          366.5035433333333,
+          387.35910333333334,
+          368.52894,
+          427.6959766666667,
+          318.5255133333333,
+          280.78975,
+          288.07133,
+          405.8649233333333,
+          349.6153233333333,
+          310.8770766666667,
+          310.4336466666667,
+          347.99231,
+          458.62435,
+          303.43967,
+          307.14004,
+          298.5327733333333,
+          284.99970666666667,
+          290.20065666666665,
+          342.4472833333333,
+          308.89994,
+          328.77062,
+          316.28945666666664,
+          322.63788999999997,
+          321.60114666666664,
+          326.2227733333333,
+          306.00691666666665,
+          305.8283466666667,
+          339.8817466666667,
+          313.1672033333333,
+          309.0577
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "triton_red_fused_add_mean_mul_pow_rsqrt_0",
+            "start_ns": 0,
+            "duration_ns": 160222,
+            "correlation_id": 6,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              512,
+              1,
+              1
+            ],
+            "registers_per_thread": 22,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 64
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 935519,
+            "duration_ns": 212104,
+            "correlation_id": 7,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "triton_red_fused_add_mean_mul_pow_rsqrt_0",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    }
+  },
+  "route": "triton-2048-8-1",
+  "after": {
+    "ac": true,
+    "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "temperature.gpu": "73.60",
+    "clocks.sm": "2670 MHz",
+    "clocks.mem": "9001 MHz",
+    "power.draw": "75.46 W",
+    "power.limit": "[N/A]",
+    "memory.free": "7041 MiB",
+    "utilization.gpu": "69 %",
+    "display_active": "Enabled",
+    "pstate": "P4",
+    "driver_version": "621.40"
+  },
+  "comparisons": {
+    "eager": true,
+    "inductor": false
+  },
+  "missing_evidence": [],
+  "improved": true
+}

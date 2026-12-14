@@ -64,6 +64,8 @@ def test_matched_search_records():
     audit = runpy.run_path("experiments/paired.py")["audit"]
     root = ROOT / "paired"
     assert audit(root) == load(root / "summary.json")
+    root = ROOT / "long"
+    assert audit(root, 300) == load(root / "summary.json")
 
 
 def test_strict_binary_and_phase_binding():
@@ -93,3 +95,34 @@ def test_observed_memory_rejection():
         assert trial["status"] == "rejected" and trial["gate"] == "sanitizer"
         check = trial["diagnostics"]["checks"]["initcheck"]
         assert check["returncode"] and "MemoryError" in check["target"]
+
+
+def test_systems_and_instruction_evidence():
+    system = load(ROOT / "systems.json")
+    graph = load(ROOT / "paired" / "grid" / "graph" / "graph.json")
+    arch = load(ROOT / "architecture.json")
+    assert system["key"] == graph["key"] == arch["observed"]["key"]
+    assert system["route"] == graph["route"] != "eager"
+    for name in ("eager", "routed"):
+        kernels = system["ranges"]["kv." + name]["kernels"]
+        assert len(kernels) == len(graph["timings"][name]["activity"]["events"])
+        assert all(k["duration_ns"] > 0 for k in kernels)
+        assert system["relative_l2"][name] < 1e-4
+    event = system["ranges"]["kv.routed"]["kernels"][0]
+    assert event["name"] == "reduce_row"
+    assert event["dynamic_shared_bytes"] == 16 and event["registers_per_thread"] == 39
+    assert (
+        arch["observed"]["images"][system["route"]]["sha256"]
+        == load(ROOT / "counters.json")["binary_sha256"]
+    )
+    for dtype in ("fp16", "bf16"):
+        assert any(
+            op.startswith("HMMA.") for op in arch["observed"][dtype]["static_opcodes"]
+        )
+    controls = arch["compile_only"]
+    assert controls["tensor_map_2d"]["sm_120"]["accepted"]
+    for name, control in [("wgmma_fp16", "sm_90a"), ("tcgen05_tmem_alloc", "sm_100a")]:
+        assert (
+            controls[name][control]["accepted"]
+            and not controls[name]["sm_120"]["accepted"]
+        )
