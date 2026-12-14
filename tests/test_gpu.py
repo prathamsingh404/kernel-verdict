@@ -20,3 +20,23 @@ def test_template(op):
     report = verify(w, guarded(c))
     print(op, c.kernel.n_regs, max(v["abs"] for v in report.values()))
     assert len(report) == 7
+
+
+@pytest.mark.parametrize("dtype", ["fp32", "fp16", "bf16"])
+def test_gemm(dtype):
+    from kernelverdict.backend import Candidate
+
+    if dtype == "bf16" and not torch.cuda.is_bf16_supported(including_emulation=False):
+        pytest.skip()
+    w = Workload("matmul", 35, 37, dtype, "transpose", 41)
+    c = Candidate(w, grid(w)[0])
+    report = verify(w, guarded(c))
+    print(
+        dtype,
+        c.kernel.n_regs,
+        c.kernel.metadata.shared,
+        max(v["abs"] for v in report.values()),
+        [s.strip()[:70] for s in c.kernel.asm["ptx"].splitlines() if "mma.sync" in s][
+            :1
+        ],
+    )

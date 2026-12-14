@@ -52,3 +52,25 @@ def reduce_row(X, Y, O, n: tl.constexpr, rs, cs, OP: tl.constexpr, B: tl.constex
                 x = tl.where(mask, x - tl.sum(x, 0) / n, 0.0)
             val = x * tl.rsqrt(tl.sum(x * x, 0) / n + 1.0e-5)
         tl.store(O + r * n + i, val, mask)
+
+
+@triton.jit
+def matmul(X, Y, O, M, N, K, xm, xk, yk, yn, B: tl.constexpr):
+    m = tl.program_id(0) * B + tl.arange(0, B)
+    n = tl.program_id(1) * B + tl.arange(0, B)
+    k = tl.arange(0, 32)
+    acc = tl.zeros((B, B), tl.float32)
+    for t in range(tl.cdiv(K, 32)):
+        p = k + t * 32
+        a = tl.load(
+            X + m[:, None] * xm + p[None, :] * xk,
+            (m[:, None] < M) & (p[None, :] < K),
+            0.0,
+        )
+        b = tl.load(
+            Y + p[:, None] * yk + n[None, :] * yn,
+            (p[:, None] < K) & (n[None, :] < N),
+            0.0,
+        )
+        acc = tl.dot(a, b, acc, input_precision="ieee")
+    tl.store(O + m[:, None] * N + n[None, :], acc, (m[:, None] < M) & (n[None, :] < N))

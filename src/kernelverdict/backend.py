@@ -4,7 +4,7 @@ import triton
 
 from .contracts import Workload
 from .hardware import discover
-from .kernels import point, reduce_row
+from .kernels import matmul, point, reduce_row
 from .space import POINT, Config, constraint
 
 
@@ -30,7 +30,10 @@ class Candidate:
                 x, y, z, out, w.n, *x.stride(), w.op, c.tile, **kw
             )
         elif w.op == "matmul":
-            raise NotImplementedError(w.op)
+            grid = (triton.cdiv(w.m, c.tile), triton.cdiv(w.n, c.tile))
+            self.kernel = matmul[grid](
+                x, y, out, w.m, w.n, w.k, *x.stride(), *y.stride(), c.tile, **kw
+            )
         else:
             self.kernel = reduce_row[(w.m,)](
                 x, y, out, w.n, *x.stride(), w.op, c.tile, **kw
