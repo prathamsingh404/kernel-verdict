@@ -1,0 +1,8 @@
+{
+  "candidate": "triton-2048-4-1",
+  "binary_sha256": "84bb357e40407b8bd712058fcf839101d0a202f0721faf8080ff853227c72af0",
+  "output_sha256": "ac299c4fdcbec02380902053459e7e16833ba089ddc4dfa89827bacbff173fdb",
+  "matched_launches": 2,
+  "physical_gpu_match": true,
+  "platform": "win32"
+}

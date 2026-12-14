@@ -176,3 +176,55 @@ def test_readme_plot_matches_records():
 
     render = runpy.run_path("experiments/plot_graphs.py")["render"]
     assert render() == (ROOT / "graph-comparison.svg").read_text()
+
+
+def test_installed_wheel_search_dispatch_and_native_replay():
+    from kernelverdict.contracts import Workload
+    from kernelverdict.dispatch import strict_trial
+    from kernelverdict.proposals import validate_live
+    from kernelverdict.timing import robust_win, summary
+    from kernelverdict.tuning import Policy, select
+
+    root = ROOT / "installed"
+    op = load(root / "operator/record.json")
+    graph = load(root / "graph/graph.json")
+    native = load(root / "replay.json")
+    for field in ("code", "workload", "hardware", "key", "host_clock"):
+        assert op[field] == graph[field]
+    assert op["code"] == load(ROOT / "qualification/checked.json")["code"]
+    policy = Policy(**op["policy"])
+    assert policy.strict and policy.profile and policy.inductor
+    assert policy.method == "llm" and policy.budget == 1
+    (name,) = op["trials"]
+    validate_live(
+        Workload(**op["workload"]), op["hardware"], policy, op["proposal"], (name,)
+    )
+    trial = op["trials"][name]
+    assert trial["status"] == "verified" and strict_trial(op, trial)
+    assert native["physical_gpu_match"] and native["matched_launches"] == 2
+    assert native["candidate"] == name and native["platform"] == "win32"
+    assert trial["resources"]["cubin_sha256"] == [native["binary_sha256"]]
+    assert native["output_sha256"] == load(ROOT / "counters.json")["output_sha256"]
+    assert select(op["timings"], [name]) == op["winner"] == graph["route"]
+    assert graph["strict"] and graph["seed"] != policy.seed
+    assert graph["errors"]["routed"]["relative_l2"] < 1e-4
+    for run, candidate in ((op, name), (graph, "routed")):
+        assert not run["missing_evidence"] and run["batch"] == 300
+        assert set(run["timings"]) == {"inductor", "eager", candidate}
+        for row in run["timings"].values():
+            activity = row["activity"]
+            assert (
+                activity["backend"] == "cupti"
+                and activity["events"]
+                and not activity["dropped"]
+            )
+            for key in ("event_us", "wall_us"):
+                assert len(row[key]["samples"]) == 31
+                assert summary(row[key]["samples"]) == row[key]
+    t = graph["timings"]
+    assert graph["comparisons"] == {
+        k: robust_win(t[k], t["routed"]) for k in ("eager", "inductor")
+    }
+    assert graph["improved"] == (
+        graph["route"] != "eager" and graph["comparisons"]["eager"]
+    )
