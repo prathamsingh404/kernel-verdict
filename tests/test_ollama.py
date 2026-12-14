@@ -1,6 +1,5 @@
 """Control-flow tests. These responses are never used for GPU measurements."""
 
-
 import pytest
 
 from kernelverdict import ollama_client as client

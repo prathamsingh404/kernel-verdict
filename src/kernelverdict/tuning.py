@@ -37,8 +37,12 @@ class Policy:
     limit: int = 2048
 
     def __post_init__(self):
+        if self.method not in ("grid", "random", "analytical", "halving", "llm"):
+            raise ValueError("unknown search method")
         if (
             not 1 <= self.budget <= 32
+            or self.limit < 1
+            or self.headroom < 1
             or not 1 <= self.seconds <= 3600
             or not 3 <= self.repeats <= 201
             or not 1 <= self.batch <= 1000
@@ -58,6 +62,8 @@ def tune(
     folder: Path,
     source: Path | None = None,
     preferred: tuple = (),
+    *,
+    proposal: dict | None = None,
 ) -> dict:
     start = time.monotonic()
     hw = discover()
@@ -65,6 +71,14 @@ def tune(
         raise RuntimeError("CUDA unavailable")
     if torch.cuda.current_device() != 0:
         raise ValueError("select a single GPU as cuda:0")
+    if p.method == "llm":
+        from .proposals import validate_live
+
+        if source:
+            raise ValueError("live ranking requires built-in kernels")
+        validate_live(w, hw, p, proposal, preferred)
+    elif proposal is not None:
+        raise ValueError("unexpected live evidence")
     mem = {"headroom": p.headroom, "limit": p.limit}
     xs = make(w, seed=p.seed, **mem)
     folder.mkdir(parents=True, exist_ok=False)
@@ -84,6 +98,9 @@ def tune(
         "trials": trials,
         "preferred": list(preferred),
     }
+    if proposal is not None:
+        data["proposal"] = proposal
+        write(folder / "proposal.json", proposal)
     fns = {"eager": partial(eager, w.op)}
     data["reference"] = verify(w, fns["eager"], p.seed, **mem)
     if p.inductor:
@@ -95,7 +112,11 @@ def tune(
             raise
         except Exception as exc:
             data["inductor_error"] = str(exc)[:1000]
-    choices = schedule(w, hw, p.method, p.seed, p.prune)
+    choices = schedule(
+        w, hw, "grid" if p.method == "llm" else p.method, p.seed, p.prune
+    )
+    if p.method == "llm":
+        choices = [(c, reason) for c, reason in choices if c.name in preferred]
     if source:
         choices = [
             (c, r)
