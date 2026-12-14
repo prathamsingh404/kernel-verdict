@@ -1,0 +1,41 @@
+{
+  "metrics": {
+    "gpu__time_duration.sum": {
+      "value": 104032,
+      "unit": "ns"
+    },
+    "dram__bytes_op_read.sum": {
+      "value": 33560320,
+      "unit": "byte"
+    },
+    "dram__bytes_op_write.sum": {
+      "value": 1837568,
+      "unit": "byte"
+    },
+    "sm__warps_active.avg.pct_of_peak_sustained_active": {
+      "value": 95.56,
+      "unit": "%"
+    }
+  },
+  "kernel": "reduce_row",
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "cc": "12.0",
+  "grid": "(2048, 1, 1)",
+  "block": "(128, 1, 1)",
+  "candidate": "triton-2048-4-1",
+  "binary_sha256": "c623594132d92fb7e24073bb6baf7ac605dddde5e620629550ee3bd701671f8b",
+  "output_sha256": "ac299c4fdcbec02380902053459e7e16833ba089ddc4dfa89827bacbff173fdb",
+  "matched_launches": 2,
+  "physical_gpu_match": true,
+  "platform": "win32",
+  "source": "03154a67ff76222b393df93e01d98afba2f17771c826a6e378905fe580684d95",
+  "key": "61ce6e8b2ebc8f59b2309d5620f98a71783d4ec9ec3808ab6a1e628a062c9dcf",
+  "ncu": "Version 2026.4.0.0 (build 39012641) (public-release)",
+  "input_sha256": [
+    "534ded331e73538a0a3e613078ea61cf1ffbf17f8e2ee7986064d458c95a46a1",
+    "dacefc043667c29d97a43df878a8e0289da1eb794a73649ff4d61a19f129707f"
+  ],
+  "logical_bytes": 50331648,
+  "clock_control": "none",
+  "cache_control": "none"
+}
