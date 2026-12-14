@@ -1,0 +1,16 @@
+[
+  {"name":"add","workload":{"op":"add","m":97,"n":257,"dtype":"fp32","layout":"dense"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"silu","workload":{"op":"silu","m":97,"n":257,"dtype":"fp16","layout":"offset"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"fma","workload":{"op":"fma","m":97,"n":257,"dtype":"bf16","layout":"transpose"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"rmsnorm","workload":{"op":"rmsnorm","m":97,"n":257,"dtype":"fp32","layout":"stride"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"layernorm","workload":{"op":"layernorm","m":97,"n":257,"dtype":"fp16","layout":"dense"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"softmax","workload":{"op":"softmax","m":97,"n":257,"dtype":"bf16","layout":"offset"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"swiglu","workload":{"op":"swiglu","m":97,"n":257,"dtype":"fp32","layout":"transpose"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"rope","workload":{"op":"rope","m":97,"n":258,"dtype":"fp16","layout":"stride"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"sum","workload":{"op":"sum","m":97,"n":257,"dtype":"bf16","layout":"dense"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"matmul","workload":{"op":"matmul","m":97,"n":257,"dtype":"fp32","layout":"offset","k":129},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"residual_rms","workload":{"op":"residual_rms","m":97,"n":257,"dtype":"fp16","layout":"transpose"},"policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"cuda-built-in","workload":{"op":"add","m":43,"n":259,"dtype":"fp32","layout":"offset"},"order":"examples/cuda-order.json","policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"submitted","workload":{"op":"add","m":128,"n":1024,"dtype":"fp32","layout":"dense"},"source":"examples/submitted_add.py","policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}},
+  {"name":"cuda","workload":{"op":"add","m":128,"n":1024,"dtype":"fp32","layout":"dense"},"source":"src/kernelverdict/add.cu","policy":{"strict":true,"profile":true,"budget":1,"seconds":600,"batch":50,"seed":103}}
+]
