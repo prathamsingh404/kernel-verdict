@@ -6,40 +6,36 @@ KernelVerdict answers a practical question. Given a tensor operation and the GPU
 
 The Python package `kernelverdict` generates Triton candidates, compiles selected CUDA C++ kernels, checks each one against an independent mathematical reference and measures the survivors against PyTorch. The `kvbench` command saves evidence for one specific workload. A runtime dispatcher reuses eligible configurations. A graph benchmark tests whether the savings survive the cost of selecting a kernel and running the next operation.
 
-[Quick start](#quick-start) · [Operations](#supported-operations) · [Measurements](#what-happened-on-the-rtx-5050-laptop) · [Full study](results/study/README.md) · [Evidence guide](#reading-a-run) · [Limitations](docs/LIMITATIONS.md) · [Specification coverage](docs/REQUIREMENTS_TRACEABILITY.md)
+[GPU audit](docs/AUDIT.md) · [Quick start](#quick-start) · [Operations](#supported-operations) · [Hardware runbook](docs/GPU_RUNBOOK.md) · [Evidence guide](#reading-a-run) · [Limitations](docs/LIMITATIONS.md) · [Specification coverage](docs/REQUIREMENTS_TRACEABILITY.md)
 
 ## What happened on the RTX 5050 Laptop
 
-The most useful result came from a kernel that won its microbenchmark. It fused a residual addition with RMS normalization on two 2048 × 2048 FP32 matrices. The generated program used one Triton program per row and four warps. It reported 39 registers, 16 bytes of shared memory and zero spills.
+**Three of four strict graph comparisons beat eager PyTorch. None established a robust graph win over TorchInductor.** The experiment fused residual addition and RMS normalization on two 2048 × 2048 FP32 matrices, then measured a new input through a 128-column projection. Every graph call included the dispatch cost. The operator and graph use separate workers and different input seeds.
 
-| Median interval in µs | PyTorch eager | Inductor | KernelVerdict |
-|---|---:|---:|---:|
-| [Operator, CUDA events](results/study/projection/record.json) | 207.59 | 150.31 | **127.63** |
-| Operator, host wall | 189.20 | 138.91 | **118.50** |
-| [Normalization plus projection, CUDA events](results/study/projection/graph.json) | 338.10 | **290.83** | 298.57 |
-| Normalization plus projection, host wall | 315.37 | **274.52** | 278.86 |
+![Four measured projections, including the fallback](results/audit/graph-comparison.svg)
 
-The operator measured **1.63× versus eager** on the event clock. Its maximum absolute difference from the FP64 reference was 8.32e-7 across seven input cases. The graph used fresh data and multiplied the normalized result by a 2048 × 128 weight. Its routed median was lower than eager's, but the variability was too high to pass the graph gate. Inductor had the lowest graph median. **This run does not establish an end-to-end speedup.**
+The [longer live search](results/audit/long/llm/operator/record.json) selected eight warps. The operator measured **106.61 µs** against 182.81 µs eager and 138.52 µs Inductor. The [corresponding graph](results/audit/long/llm/graph/graph.json) measured **288.80 µs** against 353.85 µs eager and 317.05 µs Inductor. That is a 1.23× graph speedup against eager. The graph comparison with Inductor did not clear the variability margin.
 
-There was a worse result during development. A file metadata check on every dispatch made the [first routed graph](results/before/graph.json) take 2,323 µs against 340 µs for eager. On this WSL mount, a thousand metadata calls took about two seconds. Caching resolved decisions in memory removed that cost. The [first rerun](results/after/graph.json) measured 335 µs routed and 375 µs eager. Both records are retained so the regression is reproducible.
+The fixed search also won against eager at both batch sizes. The shorter live run fell back to eager because verified candidates varied too much. The live model used 12.61–14.59 seconds for ranking. The grid had direct access to the same four-warp candidate. **There is no evidence here that the model improves on grid search.** See the [full comparison](docs/AUDIT.md), [60-call records](results/audit/paired/summary.json) and [300-call records](results/audit/long/summary.json).
 
-### How much passed
+### Evidence from this machine
 
-| Evidence from the local run | Outcome |
+| Check | Observed outcome |
 |---|---|
-| [Test suite](results/pytest.txt) | 67 passed, including actual CUDA launches |
-| [Planned jobs](results/study/README.md) | 27 of 27 had at least one candidate pass the requested checks |
-| Candidate trials | 83 tested, 83 passed numerical and observable checks, 13 additional configurations pruned. Trials include repeats across jobs. |
-| Performance decisions | One job promoted a built-in candidate. All others kept eager. |
+| [Compute Sanitizer](results/audit/sanitizer-controls.json) | Four clean controls passed. Four intentional defects triggered the expected tools. Strict candidates require complete evidence for all four tools. |
+| [CUDA activity](results/audit/activity-operator.json) and [Nsight Systems](results/audit/systems.json) | Real device events. Three launches for eager projection and two for the four-warp route. |
+| [Nsight Compute](results/audit/counters.json) | One pinned four-warp native replay matched the WSL output twice. Achieved occupancy was 95.56%. The counter run measured 33,560,320 DRAM read bytes and 1,837,568 write bytes. |
+| [SM120 probes](results/audit/architecture.json) | FP16 and BF16 matrix products executed. Disassembly showed HMMA. Separate assembly controls tested target-specific instructions. |
 | [Constructed defects](results/mutations.json) | A single random comparison caught one of four. The full judge caught all four. |
-| [Strict diagnostics](results/strict.json) | Rejected the candidate when Compute Sanitizer could not initialize WDDM debugging |
-| [GPU activity trace](results/profile.json) | CUPTI reported an invalid device. No CUDA activity rows were available. |
+| [Original study](results/study/README.md) | 27 jobs, 83 verified trials, 13 pruned. These historical runs used observable checks and the earlier host clock. |
 
-These are synthetic workloads on one laptop. Compiler resource counts and CUDA-event intervals are available. Successful sanitizer validation, achieved occupancy, physical memory traffic, broad production coverage and generalized speedups remain unestablished.
+The [initial graph](results/before/graph.json) took 2,323 µs routed versus 340 µs eager because every lookup touched the mounted filesystem. Caching resolved decisions removed most of that cost. The follow-up also caches missing routes. The [before](results/audit/misses-before.json) and [after](results/audit/misses-after.json) measurements cover repeated missing lookups only. Call `refresh()` when retuning a live dispatcher.
+
+The graphs use synthetic inputs on one laptop. Successful finite tests do not establish safety on every possible input. The Windows GPU debugger interface is enabled on this development machine. Performance counters remain restricted. The [runbook](docs/GPU_RUNBOOK.md) documents the host setting and the individual profiling steps.
 
 ## Quick start
 
-Use Linux or a CUDA-capable WSL2 distribution. This revision was exercised on Ubuntu 24.04 under WSL2 with Python 3.12.3, upstream Triton 3.5.1, PyTorch 2.9.1+cu128, CUDA toolkit 12.8.93 and host driver 621.40. The CUDA runtime reported an RTX 5050 Laptop GPU, compute capability 12.0 and 20 SMs. The driver advertised CUDA 13.5 separately. See the [Python environment](results/environment.txt) and [device record](results/calibration.json).
+Use Linux or a CUDA-capable WSL2 distribution. This revision was exercised on Ubuntu 24.04 under WSL2 with Python 3.12.3, upstream Triton 3.5.1, PyTorch 2.9.1+cu128, CUDA toolkit 12.8.93 and host driver 621.40. The CUDA runtime reported an RTX 5050 Laptop GPU, compute capability 12.0 and 20 SMs. The driver advertised CUDA 13.5 separately. See the [audited Python environment](results/audit/environment.txt) and [device record](results/calibration.json).
 
 You need a working NVIDIA driver, a matching CUDA-enabled Torch installation, GCC, Python development headers and a Linux environment for the worker lock. CUDA C++ submissions also need nvcc and matching headers. The default Triton path does not need an LLM, service credentials or a hosted compiler. See [NVIDIA's WSL guide](https://docs.nvidia.com/cuda/wsl-user-guide/) before configuring WSL. Keep the driver on the Windows host. Put latency-sensitive work on the Linux filesystem where possible.
 
@@ -79,7 +75,22 @@ kvbench tune residual_rms --m 2048 --n 2048 --budget 3 --batch 60 --inductor --o
 kvbench graph residual_rms --m 2048 --n 2048 --batch 30 --inductor --out runs/demo-graph
 ```
 
-Each output folder must be new. Omit `--out` to get a timestamped directory. The graph command uses the same cache and a new seed. A route of `eager` means no eligible winning configuration matched. A candidate can pass every correctness check, run more slowly and never be selected. If all trials are rejected or pruned the tuning command exits with code 2. Inspect the saved record for the reason.
+Each output folder must be new. Omit `--out` to get a timestamped directory. The graph command uses the same cache and a new seed. A route of `eager` means no eligible winning configuration matched. A candidate can pass every correctness check, run more slowly and never be selected. If all trials are rejected or pruned, tuning exits with code 2. An unavailable requested profile or Inductor comparison blocks promotion and yields code 3 when candidates otherwise passed. See `missing_evidence` and the recorded errors.
+
+### Verify the tools on your machine
+
+Use the [GPU runbook](docs/GPU_RUNBOOK.md) for the tested Windows and WSL setup, device permission boundaries and exact replay commands. Start with the small controls before invoking strict mode on a large workload.
+
+```bash
+python -m pip install -e '.[profile]'
+python scripts/check_sanitizer.py
+kvbench tune add --m 9 --n 257 --layout stride --seed 103 --strict --profile \
+  --budget 1 --seconds 600 --out runs/strict-probe
+```
+
+The controls must detect four deliberately introduced faults and accept the corresponding clean runs. The tuner verifies real kernels with memcheck, initcheck, racecheck and synccheck. Each target confirms the GPU binary hashes and verification scope. Large initcheck runs use separate processes for the ordinary and guarded output paths. A zero-error summary from a process that stopped early is insufficient.
+
+With the optional profile extra, the CLI resolves the CUPTI 13 binding before Torch, then captures device activity after timing. This worked on the audited laptop even though the original Torch profiler failed. Nsight Systems measures a separately labeled projection. The Windows Nsight Compute bridge replays one supported FP32 kernel ABI with pinned inputs and binary, using a local administrator invocation if required. The repository never changes system permissions.
 
 ## Supported operations
 
@@ -122,13 +133,14 @@ See the [architecture](docs/ARCHITECTURE.md), [hardware model](docs/HARDWARE_MOD
 | `--dtype`, `--layout` | fp32, dense | Select exact precision and storage recipe |
 | `--budget` | 4 | Count attempted configurations, including failed builds, up to 32 |
 | `--seconds` | 300 | Bound the CLI child including startup. Up to 3,600 seconds. |
-| `--method` | grid | Choose grid, random, analytical or halving |
+| `--method` | grid | Choose grid, random, analytical, halving or live llm ranking |
+| `--model`, `--ollama-host` | absent, local | Installed local tag and server location. Use windows for Windows loopback from WSL. |
 | `--seed` | 42 for tune, 142 for graph | Input generation and schedule randomization |
 | `--batch`, `--repeats` | 30, 11 | Calls per sample and paired timing rounds |
 | `--headroom`, `--limit` | 1024, 2048 | Requested free reserve and work estimate in MiB for tuning |
 | `--no-prune` | off | Disable heuristic estimates. Hard compatibility checks remain. |
 | `--strict` | off | Require sanitizer evidence or only reuse strict decisions |
-| `--profile` | off | Capture separate Torch profiler traces after timing |
+| `--profile` | off | Require GPU activity after timing, via CUPTI or the Torch profiler fallback |
 | `--inductor` | off | Measure a compiled PyTorch comparison |
 | `--cache` | runs/cache | Trusted local decision registry |
 | `--order` | absent | Prefer known candidate names from a JSON list |
@@ -173,7 +185,20 @@ kvbench tune rmsnorm --m 128 --n 1024 --order examples/order.json --profile
 
 Search works without model access. The [example order](examples/order.json) is a fixed list for replay. It contains no model measurements. A proposal can prioritize an existing grid entry and cannot change the oracle, acceptance rules or source code. Invalid or duplicate names are rejected.
 
-For a local Ollama instance you already operate, use a local model and keep cloud services disabled. The helper targets loopback on port 11434. It records the prompt and response and requests model unloading. Verify the GPU is free again before benchmarking.
+For live search, start an idle local-only Ollama server on loopback port 11434. Set `LOCAL_MODEL` to a tag from `ollama list`. The [runbook](docs/GPU_RUNBOOK.md#use-an-installed-local-model) gives the exact server settings. The following example runs the CLI in WSL with Ollama on Windows. Omit `--ollama-host windows` for Ollama on Linux.
+
+```bash
+kvbench tune residual_rms --m 2048 --n 2048 --method llm \
+  --model "$LOCAL_MODEL" --ollama-host windows --budget 2 \
+  --strict --profile --inductor --seconds 1200 --batch 300 --repeats 31 \
+  --cache runs/live-cache --out runs/live
+kvbench graph residual_rms --m 2048 --n 2048 --strict --profile --inductor \
+  --seconds 900 --batch 300 --repeats 31 --cache runs/live-cache --out runs/live-graph
+```
+
+A short-lived process queries the GPU and filters the search space before inference. The model chooses one name at a time from a shrinking list. The client checks the local weight digest and records residency, response tokens, durations and prompts. It requires an empty server before and after inference and fails on invalid responses. The benchmark uses fresh Torch initialization after unloading. All candidates face the same verification and timing criteria as the fixed search. The model never supplies executable code.
+
+For an offline order file, the separate helper can generate a list once from a local server.
 
 ```bash
 python scripts/propose.py "$LOCAL_MODEL" "FP32 RMSNorm 128 by 1024 on SM120" \
@@ -182,7 +207,7 @@ python scripts/propose.py "$LOCAL_MODEL" "FP32 RMSNorm 128 by 1024 on SM120" \
 kvbench tune rmsnorm --m 128 --n 1024 --order runs/order.json --budget 2
 ```
 
-The replay path was tested. The live server was unavailable in this evaluation. No comparisons against a live LLM are claimed.
+The paired experiments use live requests and save their responses. Run `python experiments/paired.py runs/paired --batch 300 --model "$LOCAL_MODEL" --ollama-host windows` to compare two live choices with two fixed choices. Add `--check-only` to check an existing run without loading any model.
 
 ## Reading a run
 
@@ -192,6 +217,10 @@ The replay path was tested. The live server was unavailable in this evaluation. 
 | `trials.<name>.status` | Pruned, rejected or verified under the specified policy |
 | `guarded` and `normal` | Per-input maximum absolute error and relative L2 |
 | `diagnostics.status` | A value of `not_requested` means no sanitizer result. Inspect strict failures separately. |
+| `diagnostics.checks.<tool>.phases` | Per-process summaries, execution markers, elapsed seconds and return codes |
+| `proposal.json` | Local model identity, admissible choices, per-request token and duration records and confirmed unload |
+| `comparisons`, `missing_evidence` | Independent decisions against eager and Inductor, plus unavailable requested evidence |
+| `timings.<name>.activity` | Per-launch CUPTI timing, grid, block, register and shared-memory details when available |
 | `resources` | Compiler registers, spills, shared memory, estimated occupancy ceiling or nvcc compiler log |
 | `timings` | Median, MAD, minimum, maximum, individual event and wall samples, logical GB/s |
 | `<configuration>/code.ptx`, `code.cubin` | Local emitted compiler artifacts for Triton candidates |
@@ -218,12 +247,12 @@ python experiments/report.py benchmarks/evaluation.json runs/reproduction
 
 The report writes a Markdown table with a link to every raw record. Compare it with the [published matrix](results/study/README.md). The CPU workflow runs `pytest -m 'not gpu'`. Passing it alone says nothing about device execution. To check packaging separately, build with `python -m pip wheel --no-deps . -w dist` and install the wheel into an environment containing the required GPU dependencies.
 
-### What to examine beyond speed
+### Findings from the original study
 
 * **Pruning.** The 128 × 33 add study reduced evaluated choices from 18 to 5. Elapsed time was 2.94 seconds with pruning and 2.61 seconds without it. Compilation cache order and laptop variability matter. The data do not establish a wall-time saving.
 * **Shape transfer.** A four-warp RMSNorm configuration suggested by 1024 rows was correct at 777 rows. The holdout sweep favored two warps among candidates. Eager retained the actual deployment decision.
 * **Selection bias.** On four RMSNorm shapes, choosing the best observed candidate for each shape averaged 34.10 µs wall time versus 35.09 µs for the best fixed candidate. The per-shape numbers reuse tuning data and omit lookup costs. They are an optimistic estimate.
-* **Diagnostic integrity.** On this machine both Compute Sanitizer 12.8 and 13.5 failed to initialize the WDDM debugger interface. GPU activities were missing from Torch profiler. Read [known issues](docs/KNOWN_ISSUES.md) before interpreting an empty trace or a strict rejection.
+* **Diagnostic integrity.** The first WDDM probe and Torch profiler failed. The [audit](docs/AUDIT.md) shows the subsequent sanitizer controls, CUPTI activities and hardware counters. The [known issues](docs/KNOWN_ISSUES.md) explain what changed.
 
 ## Project guide
 

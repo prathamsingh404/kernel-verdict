@@ -2,7 +2,11 @@
 
 Measured 14 December 2026 on Ubuntu 24.04 under WSL2, Python 3.12.3, PyTorch 2.9.1+cu128, Triton 3.5.1, nvcc 12.8.93, Windows driver 621.40. All records are hardware executions. Read the [environment inventory](../results/environment.txt) and per-job before/after telemetry. The GPU drove a display. No clock, power or voltage overrides. Check the [method](BENCHMARK_METHODOLOGY.md) before comparing samples.
 
-## Design and provenance
+## Follow-up qualification
+
+The [December audit](AUDIT.md) supersedes the original instrumentation and live model findings. It includes two strict comparisons at different batch sizes and a cross-process projection on new inputs. The original study below used an earlier host timer and observable checks. Preserve it for historical comparison.
+
+## Original design and provenance
 
 * The [evaluation plan](../benchmarks/evaluation.json) is synthetic and includes eleven operation families, four shape comparisons, five search policies, two pruning settings, one transfer trial and its holdout, two external submissions and an integrated projection. Several jobs exercise the same configuration. These are engineering case studies.
 * The [first run](../results/initial/first.txt) exposed two baseline layout failures. Fixed before the published matrix. The release source for the study is 25fb39f. A missing trust switch halted the driver before job 25. Jobs 25–27 ran in a fresh process. No earlier trials were discarded from the corrected matrix. The current driver checks trust before any job.
@@ -10,7 +14,7 @@ Measured 14 December 2026 on Ubuntu 24.04 under WSL2, Python 3.12.3, PyTorch 2.9
 * A separate negative-control experiment uses 31×257 stride-two CUDA inputs. One random allclose comparison caught an incomplete result but missed a tiny-value shortcut, destructive input mutation and a guard write. The full harness caught all four and accepted the legitimate control. The guard write stayed inside an intentionally larger allocation. This constructed challenge cannot estimate prevalence. See [mutation results](../results/mutations.json).
 * [Calibration](../results/calibration.json) used two 64 MiB buffers and a one-element Triton store. Median effective copy throughput was 333.48 GB/s counting read and write. Median store interval was 27.77 µs with MAD 6.23 µs. Neither measures a physical peak. Logical bytes divided by microseconds can exceed that throughput in cache-resident tests.
 
-## Research questions and answers
+## Research questions at first publication
 
 | Question | Observed evidence | What remains open |
 |---|---|---|
@@ -23,7 +27,7 @@ Measured 14 December 2026 on Ubuntu 24.04 under WSL2, Python 3.12.3, PyTorch 2.9
 | Do operator gains survive a graph? | See the projection experiment below. | No accepted graph speedup. |
 | What was covered? | At least one verified candidate in 27/27 planned jobs under observable checks. 83 trials verified and 13 pruned. | Strict safety, real production weighting, cross-GPU generalization and training remain unverified. |
 
-## Dispatch experiment
+## Original dispatch experiment
 
 The fitted workload was FP32 residual RMS normalization of two 2048×2048 inputs. The validation graph uses seed 142 and adds a 2048×128 projection. It includes dispatch inside each timed call. Independent FP64 reference rounds the normalization output to its contract dtype before the projection.
 

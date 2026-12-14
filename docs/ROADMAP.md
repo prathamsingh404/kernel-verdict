@@ -10,13 +10,13 @@
 
 Advance after reviewing each group against MASTER_SPEC.md. See DEVELOPMENT_LOG.md for decisions and REQUIREMENTS_TRACEABILITY.md for individual outcomes.
 
-## Status at first publication
+## Status on 14 December 2026
 
-Milestones 1–3 have CPU and real GPU evidence. Milestone 4 includes observable diagnostics and a strict rejection. Successful hardware sanitization remains blocked. Milestone 5 includes connected search, compiler metadata, submissions and a failed CUPTI trace. Live proposals remain untested. Milestones 6–7 include integrated measurements, raw artifacts and instructions. No graph improvement cleared the gate.
+The [engineering audit](AUDIT.md) records the recovery of strict diagnostics, device traces, native hardware counters and live local ranking. Three of four paired graph runs qualified against eager. None qualified against Inductor. The original failures remain in the [development log](DEVELOPMENT_LOG.md) and raw records for comparison. The [runbook](GPU_RUNBOOK.md) covers verification and replay.
 
-Next work in priority order
+Status of the original follow-up list
 
-1. Repeat strict mode on an administrator-enabled development system and verify each tool with independent positive and negative fixtures.
-2. Capture device activities and Nsight counters where available. Reconcile resource estimates with measured occupancy and DRAM traffic.
-3. Repeat independent trials across power states and real trace-derived distributions. Compare fixed and routed production costs.
-4. Record local model, selection budget, prompt, runtime and token cost before running matched proposal experiments. Expand compatible operation definitions only with explicit contracts.
+1. Completed. Repeat strict mode on an administrator-enabled development system and verify each tool with independent positive and negative fixtures.
+2. Completed for the audited workload. Capture device activities and Nsight counters where available. Reconcile resource estimates with measured occupancy and DRAM traffic.
+3. Open research beyond the synthetic matrix. Repeat independent trials across power states and real trace-derived distributions. Compare fixed and routed production costs.
+4. Completed for bounded ranking. Record local model, selection budget, prompt, runtime and token cost before running matched proposal experiments. Expand compatible operation definitions only with explicit contracts.
