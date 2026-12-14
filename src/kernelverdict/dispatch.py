@@ -1,0 +1,114 @@
+"""Exact-match dispatch for local, trusted, immutable run records."""
+
+from dataclasses import asdict
+from functools import lru_cache
+from pathlib import Path
+
+import torch
+
+from .contracts import TYPES, Workload, eager
+from .evidence import code_id, digest, fingerprint, load, write
+from .space import Config
+from .timing import robust_win
+from .workloads import layout_of
+
+
+def register(data: dict, root: Path):
+    if data.get("source") or data["code"] != code_id():
+        return
+    record = {"data": data, "sha256": digest(data)}
+    write(root / (data["key"] + ".json"), record)
+
+
+def infer(op, xs):
+    x = xs[0]
+    if (
+        x.ndim != 2
+        or x.device != torch.device("cuda:0")
+        or torch.cuda.current_device() != 0
+    ):
+        return None
+    if (
+        torch.cuda.is_current_stream_capturing()
+        or torch.cuda.current_stream() != torch.cuda.default_stream()
+    ):
+        return None
+    dtype = next((k for k, v in TYPES.items() if x.dtype == v), None)
+    m, n = x.shape
+    w = Workload(
+        op,
+        m,
+        xs[1].shape[1] if op == "matmul" else n,
+        dtype,
+        layout_of(x),
+        n if op == "matmul" else 0,
+    )
+    if len(xs) != len(w.inputs):
+        return None
+    for a, shape in zip(xs, w.inputs, strict=True):
+        if (
+            type(a) is not torch.Tensor
+            or a.requires_grad
+            or a.is_neg()
+            or a.is_conj()
+            or a.shape != shape
+            or a.dtype != x.dtype
+            or a.device != x.device
+        ):
+            return None
+        if op != "matmul" and a.stride() != x.stride():
+            return None
+    return w
+
+
+class Dispatcher:
+    def __init__(self, root: Path = Path("runs/cache"), strict: bool = False):
+        self.root = root
+        self.strict = strict
+        self.last = "eager"
+        self.lookup = lru_cache(maxsize=128)(self._read)
+
+    def _read(self, w, key, stamp):
+        from .backend import Candidate
+
+        record = load(self.root / (key + ".json"))
+        d = record["data"]
+        if (
+            record["sha256"] != digest(d)
+            or d["key"] != key
+            or d["code"] != code_id()
+            or d["source"]
+            or d["workload"] != asdict(w)
+            or d["policy"]["strict"] != self.strict
+        ):
+            return None
+        name = d["winner"]
+        if name == "eager":
+            return None
+        trial = d["trials"][name]
+        if trial["status"] != "verified" or (
+            self.strict and trial["diagnostics"]["status"] != "pass"
+        ):
+            return None
+        if not robust_win(d["timings"]["eager"], d["timings"][name]):
+            return None
+        c = Config(**trial["config"])
+        if c.name != name:
+            return None
+        return Candidate(w, c)
+
+    def __call__(self, op, *xs):
+        self.last = "eager"
+        try:
+            w = infer(op, xs)
+            if w:
+                key = fingerprint(w, xs, self.strict)
+                stamp = (self.root / (key + ".json")).stat().st_mtime_ns
+                obj = self.lookup(w, key, stamp)
+                if obj is not None:
+                    out = obj.run(*xs)
+                    self.last = obj.config.name
+                    return out
+        except (ValueError, KeyError, TypeError, OSError, IndexError, ImportError):
+            pass
+        return eager(op, *xs)

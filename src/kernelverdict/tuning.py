@@ -172,6 +172,8 @@ def tune(
         for name, fn in cohort.items():
             try:
                 timings[name]["kernels"] = trace(fn, xs, folder / (name + ".json"))
+                if not timings[name]["kernels"]:
+                    timings[name]["profile_error"] = "No CUDA activities returned"
             except Exception as exc:
                 timings[name]["profile_error"] = str(exc)[:500]
     write(folder / "record.json", data)
