@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="590" viewBox="0 0 1060 590" role="img">
+  <title>Residual RMSNorm and projection on RTX 5050 Laptop</title>
+  <desc>Three routed graphs passed the comparison against eager. None passed against Inductor. Short live search fell back to eager.</desc>
+  <rect width="1060" height="590" rx="15" fill="#f6f8fb" />
+  <text x="32" y="43" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" text-anchor="start">Residual RMSNorm + projection</text>
+  <text x="32" y="72" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start">RTX 5050 Laptop   /   FP32   /   2,048 × 2,048 input   /   128 output columns</text>
+  <circle cx="40" cy="110" r="6" fill="#687990" />
+  <text x="56" y="116" fill="#687990" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Eager</text>
+  <circle cx="192" cy="110" r="6" fill="#524bbb" />
+  <text x="208" y="116" fill="#524bbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Inductor</text>
+  <circle cx="344" cy="110" r="6" fill="#008774" />
+  <text x="360" y="116" fill="#008774" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">Routed</text>
+  <text x="1028" y="116" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">CUDA event time in µs  ·  lower is faster</text>
+  <rect x="20" y="165" width="1020" height="87" fill="#ffffff" rx="6" />
+  <rect x="20" y="257" width="1020" height="87" fill="#ffffff" rx="6" />
+  <rect x="20" y="349" width="1020" height="87" fill="#ffffff" rx="6" />
+  <rect x="20" y="441" width="1020" height="87" fill="#ffffff" rx="6" />
+  <line x1="300.0" y1="164" x2="300.0" y2="528" stroke="#d9e2eb" />
+  <text x="300.0" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">250</text>
+  <line x1="450.0" y1="164" x2="450.0" y2="528" stroke="#d9e2eb" />
+  <text x="450.0" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">300</text>
+  <line x1="600.0" y1="164" x2="600.0" y2="528" stroke="#d9e2eb" />
+  <text x="600.0" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">350</text>
+  <line x1="750.0" y1="164" x2="750.0" y2="528" stroke="#d9e2eb" />
+  <text x="750.0" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">400</text>
+  <line x1="900.0" y1="164" x2="900.0" y2="528" stroke="#d9e2eb" />
+  <text x="900.0" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle">450</text>
+  <text x="35" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start">Search / calls per batch</text>
+  <text x="1022" y="154" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="end">Median</text>
+  <text x="35" y="204" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Grid  /  60</text>
+  <text x="35" y="229" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">4 warps</text>
+  <line x1="623.87" y1="186" x2="680.4" y2="186" stroke="#687990" stroke-width="3" />
+  <line x1="623.87" y1="181" x2="623.87" y2="191" stroke="#687990" stroke-width="2" />
+  <line x1="680.4" y1="181" x2="680.4" y2="191" stroke="#687990" stroke-width="2" />
+  <circle cx="652.13" cy="186" r="6" fill="#687990" />
+  <text x="1022" y="191" fill="#687990" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">367.38</text>
+  <line x1="450.31" y1="210" x2="552.28" y2="210" stroke="#524bbb" stroke-width="3" />
+  <line x1="450.31" y1="205" x2="450.31" y2="215" stroke="#524bbb" stroke-width="2" />
+  <line x1="552.28" y1="205" x2="552.28" y2="215" stroke="#524bbb" stroke-width="2" />
+  <circle cx="501.29" cy="210" r="6" fill="#524bbb" />
+  <text x="1022" y="215" fill="#524bbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">317.10</text>
+  <line x1="432.7" y1="234" x2="501.52" y2="234" stroke="#008774" stroke-width="3" />
+  <line x1="432.7" y1="229" x2="432.7" y2="239" stroke="#008774" stroke-width="2" />
+  <line x1="501.52" y1="229" x2="501.52" y2="239" stroke="#008774" stroke-width="2" />
+  <circle cx="467.11" cy="234" r="6" fill="#008774" />
+  <text x="1022" y="239" fill="#008774" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">305.70</text>
+  <text x="35" y="296" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Local LLM  /  60</text>
+  <text x="35" y="321" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Eager fallback</text>
+  <line x1="601.41" y1="278" x2="652.94" y2="278" stroke="#687990" stroke-width="3" />
+  <line x1="601.41" y1="273" x2="601.41" y2="283" stroke="#687990" stroke-width="2" />
+  <line x1="652.94" y1="273" x2="652.94" y2="283" stroke="#687990" stroke-width="2" />
+  <circle cx="627.17" cy="278" r="6" fill="#687990" />
+  <text x="1022" y="283" fill="#687990" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">359.06</text>
+  <line x1="495.45" y1="302" x2="839.59" y2="302" stroke="#524bbb" stroke-width="3" />
+  <line x1="495.45" y1="297" x2="495.45" y2="307" stroke="#524bbb" stroke-width="2" />
+  <line x1="839.59" y1="297" x2="839.59" y2="307" stroke="#524bbb" stroke-width="2" />
+  <circle cx="667.52" cy="302" r="6" fill="#524bbb" />
+  <text x="1022" y="307" fill="#524bbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">372.51</text>
+  <line x1="640.84" y1="326" x2="803.79" y2="326" stroke="#008774" stroke-width="3" />
+  <line x1="640.84" y1="321" x2="640.84" y2="331" stroke="#008774" stroke-width="2" />
+  <line x1="803.79" y1="321" x2="803.79" y2="331" stroke="#008774" stroke-width="2" />
+  <circle cx="722.31" cy="326" r="6" fill="#008774" />
+  <text x="1022" y="331" fill="#008774" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">390.77</text>
+  <text x="35" y="388" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Grid  /  300</text>
+  <text x="35" y="413" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">2 warps</text>
+  <line x1="648.58" y1="370" x2="673.34" y2="370" stroke="#687990" stroke-width="3" />
+  <line x1="648.58" y1="365" x2="648.58" y2="375" stroke="#687990" stroke-width="2" />
+  <line x1="673.34" y1="365" x2="673.34" y2="375" stroke="#687990" stroke-width="2" />
+  <circle cx="660.96" cy="370" r="6" fill="#687990" />
+  <text x="1022" y="375" fill="#687990" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">370.32</text>
+  <line x1="461.31" y1="394" x2="536.75" y2="394" stroke="#524bbb" stroke-width="3" />
+  <line x1="461.31" y1="389" x2="461.31" y2="399" stroke="#524bbb" stroke-width="2" />
+  <line x1="536.75" y1="389" x2="536.75" y2="399" stroke="#524bbb" stroke-width="2" />
+  <circle cx="499.03" cy="394" r="6" fill="#524bbb" />
+  <text x="1022" y="399" fill="#524bbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">316.34</text>
+  <line x1="450.84" y1="418" x2="472.51" y2="418" stroke="#008774" stroke-width="3" />
+  <line x1="450.84" y1="413" x2="450.84" y2="423" stroke="#008774" stroke-width="2" />
+  <line x1="472.51" y1="413" x2="472.51" y2="423" stroke="#008774" stroke-width="2" />
+  <circle cx="461.68" cy="418" r="6" fill="#008774" />
+  <text x="1022" y="423" fill="#008774" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">303.89</text>
+  <text x="35" y="480" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Local LLM  /  300</text>
+  <text x="35" y="505" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">8 warps</text>
+  <line x1="595.9" y1="462" x2="627.18" y2="462" stroke="#687990" stroke-width="3" />
+  <line x1="595.9" y1="457" x2="595.9" y2="467" stroke="#687990" stroke-width="2" />
+  <line x1="627.18" y1="457" x2="627.18" y2="467" stroke="#687990" stroke-width="2" />
+  <circle cx="611.54" cy="462" r="6" fill="#687990" />
+  <text x="1022" y="467" fill="#687990" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">353.85</text>
+  <line x1="442.94" y1="486" x2="559.37" y2="486" stroke="#524bbb" stroke-width="3" />
+  <line x1="442.94" y1="481" x2="442.94" y2="491" stroke="#524bbb" stroke-width="2" />
+  <line x1="559.37" y1="481" x2="559.37" y2="491" stroke="#524bbb" stroke-width="2" />
+  <circle cx="501.15" cy="486" r="6" fill="#524bbb" />
+  <text x="1022" y="491" fill="#524bbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">317.05</text>
+  <line x1="377.3" y1="510" x2="455.48" y2="510" stroke="#008774" stroke-width="3" />
+  <line x1="377.3" y1="505" x2="377.3" y2="515" stroke="#008774" stroke-width="2" />
+  <line x1="455.48" y1="505" x2="455.48" y2="515" stroke="#008774" stroke-width="2" />
+  <circle cx="416.39" cy="510" r="6" fill="#008774" />
+  <text x="1022" y="515" fill="#008774" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="end">288.80</text>
+  <text x="32" y="556" fill="#142c42" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start">Dots show medians over 31 rounds. Lines show ±1 median absolute deviation.</text>
+  <text x="32" y="578" fill="#496073" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start">A promotion also requires consistent paired wins on the host clock. See the audit for verdicts.</text>
+</svg>
