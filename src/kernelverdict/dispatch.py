@@ -25,7 +25,7 @@ def register(data: dict, root: Path):
 def strict_trial(d: dict, trial: dict) -> bool:
     policy = d["policy"]
     images = trial["resources"].get("cubin_sha256")
-    if not images or d["source"]:
+    if not images or d["source"] or trial["diagnostics"].get("format") != 2:
         return False
     expected = {
         "workload": d["workload"],

@@ -81,6 +81,27 @@ def source_digest(path: Path | None) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path else None
 
 
+def phases(w, tool):
+    # initcheck can retain per-allocation metadata even after cudaFree. Bound
+    # the peak without skipping any case or changing allocator behaviour.
+    if tool == "initcheck" and w.estimate >= 768 << 20:
+        return ("guarded", "normal")
+    return ("both",)
+
+
+def marker(scope, tool, phase):
+    return "KV_VERIFIED " + digest([scope, tool, phase])
+
+
+def passed(check, tool, expected_marker):
+    return (
+        check.get("status") == "pass"
+        and check.get("returncode") == 0
+        and clean_summary(tool, check.get("log", ""))
+        and check.get("target", "").splitlines().count(expected_marker) == 1
+    )
+
+
 def diagnose(
     w,
     c,
@@ -109,25 +130,31 @@ def diagnose(
         "source_sha256": source_digest(source),
         "code": code_id(),
     }
-    payload = json.dumps([scope, str(source.resolve()) if source else None])
-    marker = "KV_VERIFIED " + digest(scope)
     checks = {}
     result = {
+        "format": 2,
         "status": "failed",
         "scope": scope,
         "version": version.strip().splitlines()[-1],
         "checks": checks,
     }
     for tool in TOOLS:
-        check = instrument(
-            tool, [sys.executable, "-m", "kernelverdict.diagnostics", payload], timeout
-        )
-        checks[tool] = check
-        if check["status"] != "pass":
-            return result
-        if check["target"].splitlines().count(marker) != 1:
-            check["status"] = "incomplete"
-            return result
+        group = checks[tool] = {"status": "failed", "phases": {}}
+        for phase in phases(w, tool):
+            payload = json.dumps(
+                [scope, str(source.resolve()) if source else None, tool, phase]
+            )
+            check = instrument(
+                tool,
+                [sys.executable, "-m", "kernelverdict.diagnostics", payload],
+                timeout,
+            )
+            group["phases"][phase] = check
+            if not passed(check, tool, marker(scope, tool, phase)):
+                if check["status"] == "pass":
+                    check["status"] = "incomplete"
+                return result
+        group["status"] = "pass"
     result["status"] = "pass"
     return result
 
@@ -138,17 +165,27 @@ def complete(result: dict, expected: dict | None = None) -> bool:
         return False
     if expected is not None and result["scope"] != expected:
         return False
+    from .contracts import Workload
+
     checks = result.get("checks", {})
+    scope = result["scope"]
+    w = Workload(**scope["workload"])
     for tool in TOOLS:
         c = checks.get(tool, {})
+        if "format" not in result:
+            # Historical control records. New dispatch requires format 2.
+            if not passed(c, tool, "KV_VERIFIED " + digest(scope)):
+                return False
+            continue
+        parts = c.get("phases", {})
         if (
-            c.get("status") != "pass"
-            or c.get("returncode") != 0
-            or not clean_summary(tool, c.get("log", ""))
-            or c.get("target", "")
-            .splitlines()
-            .count("KV_VERIFIED " + digest(result.get("scope")))
-            != 1
+            result["format"] != 2
+            or c.get("status") != "pass"
+            or set(parts) != set(phases(w, tool))
+            or not all(
+                passed(check, tool, marker(scope, tool, phase))
+                for phase, check in parts.items()
+            )
         ):
             return False
     return True
@@ -162,17 +199,18 @@ if __name__ == "__main__":
     from .space import Config
     from .verification import guarded, verify
 
-    scope, path = json.loads(sys.argv[1])
+    scope, path, tool, phase = json.loads(sys.argv[1])
     src = Path(path) if path else None
     if scope["code"] != code_id() or scope["source_sha256"] != source_digest(src):
         raise RuntimeError("source changed during validation")
     w, c = Workload(**scope["workload"]), Config(**scope["config"])
     candidate = submission(w, c, src) if src else Candidate(w, c)
     options = {key: scope[key] for key in ("seed", "headroom", "limit")}
-    verify(w, guarded(candidate), **options)
-    if image_hashes(candidate) != scope["cubin_sha256"]:
-        raise RuntimeError("different guarded GPU binary")
-    verify(w, candidate.run, **options)
-    if image_hashes(candidate) != scope["cubin_sha256"]:
-        raise RuntimeError("different GPU binary")
-    print("KV_VERIFIED " + digest(scope), flush=True)
+    if tool not in TOOLS or phase not in phases(w, tool):
+        raise ValueError("unsupported verification phase")
+    for label, fn in (("guarded", guarded(candidate)), ("normal", candidate.run)):
+        if phase in ("both", label):
+            verify(w, fn, **options)
+            if image_hashes(candidate) != scope["cubin_sha256"]:
+                raise RuntimeError(f"different {label} GPU binary")
+    print(marker(scope, tool, phase), flush=True)

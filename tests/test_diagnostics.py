@@ -36,3 +36,15 @@ def test_cross_scope_rejection():
     assert not strict_trial(data, trial)
     del diag["checks"]["initcheck"]
     assert not complete(diag)
+
+
+def test_large_initcheck_requires_two_distinct_phases():
+    from kernelverdict.contracts import Workload
+    from kernelverdict.diagnostics import marker, phases
+
+    large = Workload("residual_rms", 2048, 2048)
+    small = Workload("residual_rms", 17, 257)
+    assert phases(large, "initcheck") == ("guarded", "normal")
+    assert phases(large, "memcheck") == phases(small, "initcheck") == ("both",)
+    assert marker({}, "initcheck", "guarded") != marker({}, "initcheck", "normal")
+    assert marker({}, "memcheck", "both") != marker({}, "synccheck", "both")
