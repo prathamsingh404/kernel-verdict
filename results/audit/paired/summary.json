@@ -1,0 +1,118 @@
+{
+  "llm": {
+    "batch": 60,
+    "route": "eager",
+    "trials": [
+      "triton-2048-4-1",
+      "triton-2048-8-1"
+    ],
+    "best_candidate": "triton-2048-8-1",
+    "operator_worker_s": 296.27646829599996,
+    "proposal_s": 12.608691699999326,
+    "graph_improved": false,
+    "operator": {
+      "target": "eager",
+      "robust_win": {
+        "eager": false,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 204.09919420878092,
+          "wall_us": 209.88766666666666
+        },
+        "inductor": {
+          "event_us": 177.5551954905192,
+          "wall_us": 180.61303333333333
+        },
+        "triton-2048-4-1": {
+          "event_us": 135.29706001281738,
+          "wall_us": 140.21398333333335
+        },
+        "triton-2048-8-1": {
+          "event_us": 129.67573006947836,
+          "wall_us": 134.94293333333334
+        }
+      }
+    },
+    "graph": {
+      "target": "routed",
+      "robust_win": {
+        "eager": false,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 359.05758539835614,
+          "wall_us": 364.2985
+        },
+        "routed": {
+          "event_us": 390.7706578572591,
+          "wall_us": 395.2238
+        },
+        "inductor": {
+          "event_us": 372.50614166259766,
+          "wall_us": 379.2102833333333
+        }
+      }
+    }
+  },
+  "grid": {
+    "batch": 60,
+    "route": "triton-2048-4-1",
+    "trials": [
+      "triton-2048-4-1",
+      "triton-2048-2-1"
+    ],
+    "best_candidate": "triton-2048-4-1",
+    "operator_worker_s": 276.5072103980001,
+    "proposal_s": 0,
+    "graph_improved": true,
+    "operator": {
+      "target": "triton-2048-4-1",
+      "robust_win": {
+        "eager": true,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 216.71892801920572,
+          "wall_us": 224.52436666666665
+        },
+        "inductor": {
+          "event_us": 175.50613085428873,
+          "wall_us": 183.11138333333335
+        },
+        "triton-2048-4-1": {
+          "event_us": 135.77173550923666,
+          "wall_us": 141.66811666666666
+        },
+        "triton-2048-2-1": {
+          "event_us": 136.37653986612955,
+          "wall_us": 142.88389999999998
+        }
+      }
+    },
+    "graph": {
+      "target": "routed",
+      "robust_win": {
+        "eager": true,
+        "inductor": false
+      },
+      "median_us": {
+        "eager": {
+          "event_us": 367.3770586649577,
+          "wall_us": 376.6419833333333
+        },
+        "routed": {
+          "event_us": 305.70348103841144,
+          "wall_us": 314.0884
+        },
+        "inductor": {
+          "event_us": 317.0970598856608,
+          "wall_us": 321.89419999999996
+        }
+      }
+    }
+  }
+}

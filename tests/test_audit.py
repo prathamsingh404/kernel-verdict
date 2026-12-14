@@ -56,3 +56,40 @@ def test_observed_activities_and_counters():
         item = counts[f"dram__bytes_op_{direction}.sum"]
         assert item["value"] > 0 and item["unit"] == "byte"
     assert native["logical_bytes"] == 12 * op["workload"]["m"] * op["workload"]["n"]
+
+
+def test_matched_search_records():
+    import runpy
+
+    audit = runpy.run_path("experiments/paired.py")["audit"]
+    root = ROOT / "paired"
+    assert audit(root) == load(root / "summary.json")
+
+
+def test_strict_binary_and_phase_binding():
+    from copy import deepcopy
+
+    from kernelverdict.dispatch import strict_trial
+
+    data = load(ROOT / "paired" / "grid" / "operator" / "record.json")
+    t = data["trials"][data["winner"]]
+    assert strict_trial(data, t)
+    previous = load(ROOT / "counters.json")
+    assert t["resources"]["cubin_sha256"] == [previous["binary_sha256"]]
+    corrupt = deepcopy(t)
+    corrupt["resources"]["cubin_sha256"] = ["0" * 64]
+    assert not strict_trial(data, corrupt)
+    phases = t["diagnostics"]["checks"]["initcheck"]["phases"]
+    del phases["normal"]
+    assert not strict_trial(data, t)
+    phases["normal"] = phases["guarded"]
+    assert not strict_trial(data, t)
+
+
+def test_observed_memory_rejection():
+    d = load(ROOT / "initcheck-budget-rejection.json")
+    assert d["winner"] == "eager" and d["policy"]["strict"]
+    for trial in d["trials"].values():
+        assert trial["status"] == "rejected" and trial["gate"] == "sanitizer"
+        check = trial["diagnostics"]["checks"]["initcheck"]
+        assert check["returncode"] and "MemoryError" in check["target"]
