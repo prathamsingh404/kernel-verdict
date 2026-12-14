@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["torch>=2.6", "triton>=3.2; sys_platform == 'linux'", "psutil>=5.9"]
 
 [project.optional-dependencies]
-profile = ["cupti-python==13.5.0"]
+profile = ["cupti-python==13.5.0", "numpy>=1.26"]
 dev = ["pytest>=8", "ruff"]
 
 [project.scripts]
