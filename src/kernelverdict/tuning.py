@@ -14,7 +14,7 @@ from .diagnostics import diagnose
 from .evidence import code_id, fingerprint, write
 from .external import submission
 from .hardware import discover, telemetry
-from .profiling import logical_bytes, resources, trace
+from .profiling import logical_bytes, profile_cohort, resources
 from .space import schedule
 from .timing import benchmark, robust_win
 from .verification import guarded, verify
@@ -171,12 +171,6 @@ def tune(
     winner = select(timings, eligible)
     data.update(winner=winner, after=telemetry(), elapsed_s=time.monotonic() - start)
     if p.profile:
-        for name, fn in cohort.items():
-            try:
-                timings[name]["kernels"] = trace(fn, xs, folder / (name + ".json"))
-                if not timings[name]["kernels"]:
-                    timings[name]["profile_error"] = "No CUDA activities returned"
-            except Exception as exc:
-                timings[name]["profile_error"] = str(exc)[:500]
+        profile_cohort(cohort, xs, timings, folder)
     write(folder / "record.json", data)
     return data

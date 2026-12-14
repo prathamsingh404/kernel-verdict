@@ -57,3 +57,27 @@ def trace(fn, xs, path: Path):
         for event in prof.events()
         if event.device_type == torch.autograd.DeviceType.CUDA
     ]
+
+
+def profile_cohort(cohort, xs, timings, folder):
+    """Collect one separate instrumented invocation per already timed callable."""
+    from .activity import chrome_trace, collect, initialize
+    from .evidence import write
+
+    backend, _, failure = initialize()
+    for name, fn in cohort.items():
+        dest = folder / (name + ".json")
+        row = timings[name]
+        try:
+            if backend is not None:
+                session = collect(fn, xs)
+                write(dest, chrome_trace(session["events"]))
+                row["activity"] = session
+                row["kernels"] = [item["name"] for item in session["events"]]
+            else:
+                row["activity"] = {"backend": "torch", "cupti_unavailable": failure}
+                row["kernels"] = trace(fn, xs, dest)
+            if not row["kernels"]:
+                raise RuntimeError("No CUDA activities returned")
+        except Exception as exc:
+            row["profile_error"] = str(exc)[:500]

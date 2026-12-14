@@ -1,0 +1,432 @@
+{
+  "shape": [
+    2048,
+    2048
+  ],
+  "op": "residual_rms",
+  "seed": 142,
+  "errors": {
+    "eager": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.810614772178236e-07
+    },
+    "routed": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.8113918970275207e-07
+    },
+    "inductor": {
+      "abs": 1.7445993631959311e-06,
+      "relative_l2": 2.812677285866202e-07
+    }
+  },
+  "batch": 30,
+  "order": [
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "inductor",
+      "routed",
+      "eager"
+    ],
+    [
+      "eager",
+      "routed",
+      "inductor"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "routed",
+      "inductor",
+      "eager"
+    ],
+    [
+      "eager",
+      "inductor",
+      "routed"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ],
+    [
+      "inductor",
+      "eager",
+      "routed"
+    ],
+    [
+      "routed",
+      "eager",
+      "inductor"
+    ]
+  ],
+  "timings": {
+    "eager": {
+      "event_us": {
+        "median": 372.214412689209,
+        "mad": 33.985074361165346,
+        "minimum": 318.41920216878253,
+        "maximum": 437.7269426981608,
+        "samples": [
+          419.71200307210285,
+          372.214412689209,
+          388.2698694864909,
+          437.7269426981608,
+          332.1706771850586,
+          329.4581413269043,
+          385.2362632751465,
+          338.22933832804364,
+          318.41920216878253,
+          377.43358612060547,
+          403.50081125895184,
+          379.8826535542806,
+          328.1407992045085,
+          331.7653338114421,
+          339.15414810180664
+        ]
+      },
+      "wall_us": {
+        "median": 352.09683333333334,
+        "mad": 35.46230000000003,
+        "minimum": 296.59526666666665,
+        "maximum": 418.28693333333337,
+        "samples": [
+          391.67176666666666,
+          353.88559999999995,
+          367.13820000000004,
+          418.28693333333337,
+          310.14913333333334,
+          306.59833333333336,
+          358.6367333333334,
+          344.44083333333333,
+          296.59526666666665,
+          352.09683333333334,
+          375.07980000000003,
+          353.3093666666667,
+          306.06686666666667,
+          310.7461,
+          316.6345333333333
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_",
+            "start_ns": 0,
+            "duration_ns": 109245,
+            "correlation_id": 1,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              4096,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "registers_per_thread": 40,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 0
+          },
+          {
+            "name": "_ZN2at6native53_GLOBAL__N__21739cd4_20_layer_norm_kernel_cu_9c5ada8a28vectorized_layer_norm_kernelIffLb1EEEviT0_PKT_S6_S6_PS3_S7_PS4_",
+            "start_ns": 9019758,
+            "duration_ns": 56301,
+            "correlation_id": 2,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              4,
+              1
+            ],
+            "registers_per_thread": 40,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 24
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 9078712,
+            "duration_ns": 176351,
+            "correlation_id": 3,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLm3EEEEviT0_T1_",
+        "_ZN2at6native53_GLOBAL__N__21739cd4_20_layer_norm_kernel_cu_9c5ada8a28vectorized_layer_norm_kernelIffLb1EEEviT0_PKT_S6_S6_PS3_S7_PS4_",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    },
+    "routed": {
+      "event_us": {
+        "median": 294.0191904703776,
+        "mad": 26.680533091227232,
+        "minimum": 267.3386573791504,
+        "maximum": 453.5626729329427,
+        "samples": [
+          355.97225824991864,
+          332.9471906026204,
+          335.60959498087567,
+          421.00480397542316,
+          276.9525210062663,
+          280.4992039998372,
+          288.2698694864909,
+          331.7215919494629,
+          453.5626729329427,
+          274.71148173014325,
+          294.0191904703776,
+          282.26668039957684,
+          267.3386573791504,
+          332.0341428120931,
+          283.16478729248047
+        ]
+      },
+      "wall_us": {
+        "median": 288.53673333333336,
+        "mad": 23.80709999999999,
+        "minimum": 248.739,
+        "maximum": 422.50870000000003,
+        "samples": [
+          337.83883333333335,
+          308.58753333333334,
+          312.34383333333335,
+          405.43403333333333,
+          258.16316666666665,
+          284.78883333333334,
+          272.0054333333333,
+          306.8514666666667,
+          422.50870000000003,
+          254.3546,
+          275.58313333333336,
+          288.53673333333336,
+          248.739,
+          312.2678666666667,
+          261.7268
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "reduce_row",
+            "start_ns": 0,
+            "duration_ns": 100196,
+            "correlation_id": 4,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "registers_per_thread": 39,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 16
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 695332,
+            "duration_ns": 181626,
+            "correlation_id": 5,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "reduce_row",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    },
+    "inductor": {
+      "event_us": {
+        "median": 325.8453369140625,
+        "mad": 33.64585240681964,
+        "minimum": 288.13012440999347,
+        "maximum": 534.7935994466146,
+        "samples": [
+          323.1295903523763,
+          305.9562683105469,
+          363.5722796122233,
+          376.3360023498535,
+          365.0069236755371,
+          359.49118932088214,
+          343.8442548116048,
+          297.66292572021484,
+          437.75145212809247,
+          534.7935994466146,
+          325.8453369140625,
+          289.75359598795575,
+          308.9152018229167,
+          288.13012440999347,
+          295.5402692159017
+        ]
+      },
+      "wall_us": {
+        "median": 324.7867,
+        "mad": 26.705833333333317,
+        "minimum": 268.78,
+        "maximum": 494.68916666666667,
+        "samples": [
+          300.3799333333333,
+          308.30563333333333,
+          340.79203333333334,
+          351.4925333333333,
+          343.02810000000005,
+          334.8342,
+          324.7867,
+          278.1846666666667,
+          403.02909999999997,
+          494.68916666666667,
+          325.86949999999996,
+          270.67223333333334,
+          292.2975666666667,
+          268.78,
+          279.2710333333333
+        ]
+      },
+      "activity": {
+        "backend": "cupti",
+        "api": 130501,
+        "binding": "13.5.0",
+        "dropped": 0,
+        "events": [
+          {
+            "name": "triton_red_fused_add_mean_mul_pow_rsqrt_0",
+            "start_ns": 0,
+            "duration_ns": 139520,
+            "correlation_id": 6,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "block": [
+              512,
+              1,
+              1
+            ],
+            "registers_per_thread": 22,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 64
+          },
+          {
+            "name": "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE",
+            "start_ns": 375849,
+            "duration_ns": 161644,
+            "correlation_id": 7,
+            "device": 0,
+            "stream": 7,
+            "grid": [
+              8,
+              1,
+              10
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "registers_per_thread": 210,
+            "static_shared_bytes": 0,
+            "dynamic_shared_bytes": 49152
+          }
+        ]
+      },
+      "kernels": [
+        "triton_red_fused_add_mean_mul_pow_rsqrt_0",
+        "_ZN7cutlass7Kernel2I43cutlass_80_simt_sgemm_128x256_8x4_nn_align1EEvNT_6ParamsE"
+      ]
+    }
+  },
+  "route": "triton-2048-4-1",
+  "improved": false
+}

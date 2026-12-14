@@ -7,6 +7,7 @@ import torch
 from .contracts import Workload, eager, oracle
 from .dispatch import Dispatcher
 from .evidence import write
+from .profiling import profile_cohort
 from .timing import benchmark, robust_win
 from .workloads import make
 
@@ -30,6 +31,7 @@ def graph(
     seed=142,
     repeats=11,
     batch=30,
+    profile=False,
 ) -> dict:
     if w.op not in ("residual_rms", "swiglu", "add"):
         raise ValueError("graph requires residual_rms, swiglu or add")
@@ -62,5 +64,7 @@ def graph(
     data["improved"] = router.last != "eager" and robust_win(
         data["timings"]["eager"], data["timings"]["routed"]
     )
+    if profile:
+        profile_cohort(fns, xs, data["timings"], path.parent)
     write(path, data)
     return data

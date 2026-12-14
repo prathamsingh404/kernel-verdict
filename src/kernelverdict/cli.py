@@ -33,6 +33,7 @@ def parser():
         q.add_argument("--cache", type=Path, default=Path("runs/cache"))
         q.add_argument("--strict", action="store_true")
         q.add_argument("--inductor", action="store_true")
+        q.add_argument("--profile", action="store_true")
         if action == "tune":
             for key, default in (("budget", 4), ("headroom", 1024), ("limit", 2048)):
                 q.add_argument("--" + key, type=int, default=default)
@@ -42,7 +43,6 @@ def parser():
                 default="grid",
             )
             q.add_argument("--no-prune", action="store_true")
-            q.add_argument("--profile", action="store_true")
             q.add_argument("--trusted-source", type=Path)
             q.add_argument(
                 "--order", type=Path, help="JSON list of configuration names"
@@ -51,6 +51,10 @@ def parser():
 
 
 def execute(a):
+    if a.profile:
+        from .activity import initialize
+
+        initialize()
     from .contracts import Workload
     from .dispatch import register
     from .integration import graph
@@ -69,6 +73,7 @@ def execute(a):
             a.seed,
             a.repeats,
             a.batch,
+            profile=a.profile,
         )
         print("route", data["route"], "graph improvement", data["improved"])
     else:
@@ -96,6 +101,13 @@ def execute(a):
         print("winner", data["winner"])
         for name, v in data["trials"].items():
             print(name, v["status"], v.get("reason", "")[:160])
+    if a.profile:
+        for key, row in data["timings"].items():
+            print(
+                "profile",
+                key,
+                row.get("profile_error", f"{len(row.get('kernels', []))} GPU kernels"),
+            )
     print("artifacts", folder)
     for name, v in data["timings"].items():
         print(
