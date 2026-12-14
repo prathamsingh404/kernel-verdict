@@ -9,12 +9,17 @@ CASES = ("normal", "second", "zero", "tiny", "extreme", "constant", "alternating
 
 
 def layout_of(x: torch.Tensor) -> str:
+    if x.ndim != 2:
+        return "other"
+    # Singleton dimensions make is_contiguous alone ambiguous. For two
+    # rows a transpose also has column stride two, but row stride one.
+    m, n = x.shape
+    if x.stride() == (2 * n, 2):
+        return "stride"
+    if x.stride() == (1, m) and (m, n) != (1, 1):
+        return "transpose"
     if x.is_contiguous():
         return "offset" if x.storage_offset() else "dense"
-    if x.stride(1) == 2:
-        return "stride"
-    if x.T.is_contiguous():
-        return "transpose"
     return "other"
 
 

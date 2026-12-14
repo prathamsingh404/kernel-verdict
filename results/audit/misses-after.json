@@ -1,0 +1,46 @@
+{
+  "host_clock": "CLOCK_MONOTONIC_RAW",
+  "code": "338a3302f52c16bab43c8e657c530c37ea9675356a4a904e9f59abb6f532a6ab",
+  "temp": {
+    "cache": {
+      "hits": 500,
+      "misses": 1,
+      "maxsize": 128,
+      "currsize": 1
+    },
+    "us_per_lookup": {
+      "median": 0.51226,
+      "mad": 0.10720000000000007,
+      "minimum": 0.38953,
+      "maximum": 0.80411,
+      "samples": [
+        0.51226,
+        0.40506,
+        0.5368,
+        0.80411,
+        0.38953
+      ]
+    }
+  },
+  "checkout": {
+    "cache": {
+      "hits": 500,
+      "misses": 1,
+      "maxsize": 128,
+      "currsize": 1
+    },
+    "us_per_lookup": {
+      "median": 0.60334,
+      "mad": 0.033560000000000034,
+      "minimum": 0.56816,
+      "maximum": 0.72416,
+      "samples": [
+        0.72416,
+        0.56816,
+        0.6369,
+        0.60334,
+        0.57127
+      ]
+    }
+  }
+}

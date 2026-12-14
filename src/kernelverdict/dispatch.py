@@ -90,9 +90,12 @@ class Dispatcher:
         self.lookup.cache_clear()
 
     def _read(self, w, key):
-        from .backend import Candidate
-
-        record = load(self.root / (key + ".json"))
+        # A missing record is a cacheable eager route. lru_cache does not
+        # remember exceptions, so handle misses inside the cached function.
+        try:
+            record = load(self.root / (key + ".json"))
+        except (FileNotFoundError, ValueError):
+            return None
         d = record["data"]
         if (
             record["sha256"] != digest(d)
@@ -117,6 +120,8 @@ class Dispatcher:
         c = Config(**trial["config"])
         if c.name != name:
             return None
+        from .backend import Candidate
+
         try:
             obj = Candidate(w, c)
         except (RuntimeError, OSError):
