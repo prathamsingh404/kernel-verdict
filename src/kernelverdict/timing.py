@@ -1,5 +1,6 @@
 """Hot data, equivalent allocating calls, balanced ordering and raw samples."""
 
+import math
 import random
 import statistics as stats
 import time
@@ -89,6 +90,14 @@ def robust_win(base: dict, test: dict, margin: float = 0.03) -> bool:
         n = len(b["samples"])
         if n < 9 or len(t["samples"]) != n:
             return False
+        for series in (b, t):
+            if not math.isfinite(series["mad"]) or series["mad"] < 0:
+                return False
+            if any(
+                not math.isfinite(v) or v <= 0
+                for v in (series["median"], *series["samples"])
+            ):
+                return False
         if any(s["mad"] > 0.12 * s["median"] for s in (b, t)):
             return False
         if t["median"] + t["mad"] >= (b["median"] - b["mad"]) * (1 - margin):
