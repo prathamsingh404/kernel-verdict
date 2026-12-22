@@ -275,3 +275,7 @@ The report writes a Markdown table with a link to every raw record. Compare it w
 KernelVerdict focuses on bounded, deterministic forward operations. It has no inference server, general training compiler, formal safety proof or universal architecture claim. The [external adapters](src/kernelverdict/adapters.py) translate selected dimensions only. The local runs do not qualify as official benchmark submissions.
 
 The project is distributed under the [MIT license](LICENSE). For research use, cite the [software metadata](CITATION.cff), Git revision, device, compiler stack and exact experiment plan.
+
+## Running the worker under WSL
+
+Run the worker under Linux or WSL. Native Windows testing exposed two dependencies on Linux, the fcntl worker lock and libcuda.so.1. On WSL the CPU suite passed 112 tests. The offset softmax case with 97 rows, 257 columns and budget 3 verified all three Triton candidates. Check numerical verification before comparing timing samples.
